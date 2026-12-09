@@ -88,3 +88,13 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 
 .lvl-entry{background:#16a34a!important}.lvl-associate{background:#2563eb!important}.lvl-professional{background:#7c3aed!important}.lvl-expert{background:#dc2626!important}
 .card .row select{font-size:13px;padding:4px 8px}
+
+.cmpwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin:10px 0 30px}
+.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.cmp thead th,.cmp tr:first-child th{font-size:16px;background:var(--acc2)}
+.cmp .rowh{width:130px;min-width:110px;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;background:var(--bg);position:sticky;left:0}
+.cmp tr:first-child .rowh{background:var(--acc2)}
+.cmp ul{margin:0;padding-left:18px}.cmp li{margin:2px 0}
+.cmp tr.good td li::marker{color:var(--new)}.cmp tr.warn td li::marker{color:#f59e0b}
+.cmp tr.pick td{font-weight:600}.cmp tr.live td{background:color-mix(in srgb,var(--acc2) 45%,transparent)}

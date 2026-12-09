@@ -9,7 +9,7 @@
   const cache = {};
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
-  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs'];
+  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs', 'compare'];
   const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en', onlyNew: false };
   const lastVisit = +(localStorage.getItem('lastVisit') || 0);
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
@@ -170,6 +170,26 @@
   }
   const card_ = i => card(i);
 
+  // ---------- compare technologies ----------
+  async function renderCompare() {
+    const cmp = await load('compare'), v = $('panel'); v.replaceChildren();
+    const g = cmp.groups.find(x => x.id === S.cgroup) || cmp.groups[0]; S.cgroup = g.id;
+    v.append(el('h2', 'vh', '⚖ Compare technologies'), el('p', 'mute', 'Side-by-side summaries written for choosing, not for fan-fights. Last reviewed ' + cmp.reviewed + '. Live rows (version, news) update automatically. Always check the official site for current details.'));
+    const pills = el('div', 'chips'); cmp.groups.forEach(x => { const c = el('button', 'chip' + (x.id === g.id ? ' on' : ''), x.title); c.onclick = () => { S.cgroup = x.id; render(); }; pills.append(c); }); v.append(pills);
+    v.append(el('p', 'mute', g.blurb + ' Useful for: ' + g.roles.map(r => roleName[r] ? roleName[r].name : r).join(', ') + '.'));
+    const [news, tr] = await Promise.all([load('news'), load('trends')]);
+    const week = Date.now() - 7 * 864e5, count = t => t ? news.filter(i => (i.lang || 'en') === 'en' && i.ts > week && (i.techs || []).includes(t)).length : null;
+    const wrap = el('div', 'cmpwrap'), tb = el('table', 'cmp'), head = el('tr'); head.append(el('th', 'rowh', ''));
+    g.items.forEach(it => { const th = el('th'), a = el('a', 'lnk', it.name); a.href = safeUrl(it.site); a.target = '_blank'; a.rel = 'noopener noreferrer'; th.append(a); head.append(th); }); tb.append(head);
+    const row = (label, fn, cls) => { const tr_ = el('tr', cls); tr_.append(el('th', 'rowh', label)); g.items.forEach(it => { const td = el('td'); const c = fn(it); if (c instanceof Node) td.append(c); else td.textContent = c ?? '—'; tr_.append(td); }); tb.append(tr_); };
+    const list = arr => { const ul = el('ul'); (arr || []).forEach(x => ul.append(el('li', '', x))); return ul; };
+    row('What it is', it => it.summary); row('Best for', it => it.best); row('Languages', it => it.lang); row('Learning curve (typical)', it => it.curve);
+    row('Strengths', it => list(it.pros), 'good'); row('Trade-offs', it => list(it.cons), 'warn'); row('Choose it when', it => it.pick, 'pick');
+    row('Latest version', it => { const r = tr.releases.find(x => x.name === it.rel); if (!r) return '—'; const a = el('a', 'lnk', r.version + ' · ' + ago(r.ts)); a.href = safeUrl(r.link); a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }, 'live');
+    row('News in last 7 days', it => { const n = count(it.tech); if (n === null) return '—'; const b = el('button', 'chip', n + ' articles →'); b.onclick = () => go('news', { techs: [it.tech] }); return b; }, 'live');
+    wrap.append(tb); v.append(wrap);
+  }
+
   // ---------- main render ----------
   const TITLES = { news: 'News', video: 'Videos', job: 'Jobs', training: 'Training' };
   async function render() {
@@ -179,7 +199,7 @@
     $('range').hidden = !['news', 'video', 'job'].includes(S.tab); $('sort').hidden = !['news', 'video', 'job'].includes(S.tab);
     document.title = (TITLES[S.tab] ? TITLES[S.tab] + ' · ' : '') + 'Tech All-in-One';
     writeHash();
-    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); }
+    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); else if (S.tab === 'compare') await renderCompare(); }
     catch (e) { const t = isFeed ? $('grid') : $('panel'); t.replaceChildren(el('div', 'empty', 'Could not load data: ' + e.message)); }
   }
 

@@ -86,6 +86,14 @@ test('certifications tab filters by role and level and remembers progress', asyn
   const links = await page.locator('#panel .card a.chip').evaluateAll(a => a.map(x => x.href)); for (const h of links) expect(h).toMatch(/^https:/);
 });
 
+test('compare tab shows a side-by-side table with live rows', async ({ page }) => {
+  await page.click('.tab[data-t="compare"]'); await expect(page.locator('table.cmp')).toBeVisible();
+  await expect(page.locator('table.cmp tr').first().locator('th')).toHaveCount(4); await expect(page.locator('table.cmp')).toContainText('Playwright'); await expect(page.locator('table.cmp')).toContainText('Selenium');
+  await expect(page.locator('table.cmp tr.live').first().locator('a')).toHaveCount(3);
+  await page.locator('#panel .chip', { hasText: 'Infrastructure as Code' }).click(); await expect(page.locator('table.cmp')).toContainText('Bicep');
+  await page.locator('table.cmp tr.live').last().locator('.chip').first().click(); await expect(page.locator('#grid .card').first()).toBeVisible(); await expect(page).toHaveURL(/k=/);
+});
+
 test('digest has 10 items and an RSS link that returns XML', async ({ page, request }) => {
   await page.click('.tab[data-t="digest"]'); await expect(page.locator('#panel .card').first()).toBeVisible();
   expect(await page.locator('#panel .card').count()).toBeLessThanOrEqual(10);
@@ -171,7 +179,7 @@ test('PWA manifest and icons are valid', async ({ page, request }) => {
 test('mobile layout has no horizontal scroll', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' }); const p = await ctx.newPage(); await p.goto('/');
   await expect(cards(p).first()).toBeVisible();
-  for (const t of ['news', 'digest', 'trends', 'roadmap', 'certs', 'lab']) { await p.click(`.tab[data-t="${t}"]`); await p.waitForTimeout(150);
+  for (const t of ['news', 'digest', 'trends', 'roadmap', 'certs', 'compare', 'lab']) { await p.click(`.tab[data-t="${t}"]`); await p.waitForTimeout(150);
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `overflow on ${t}`).toBeTruthy(); }
   await ctx.close();
 });
