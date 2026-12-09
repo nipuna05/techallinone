@@ -89,16 +89,22 @@ test('AI without a key asks for the key instead of failing', async ({ page }) =>
   await expect(page.locator('#gstat')).toContainText('API key');
 });
 
-test('AI provider switch updates the key hint', async ({ page }) => {
+test('AI key box explains the free Gemini key', async ({ page }) => {
   await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click();
-  await expect(page.locator('#key')).toHaveAttribute('placeholder', /github_pat/);
-  await page.locator('#prov').selectOption('gemini'); await expect(page.locator('#key')).toHaveAttribute('placeholder', /AIza/); await expect(page.locator('#model')).toHaveValue(/gemini/);
+  await expect(page.locator('#key')).toHaveAttribute('placeholder', /AIza/); await expect(page.locator('#model')).toHaveValue(/gemini/); await expect(page.locator('#keyhelp')).toContainText('aistudio.google.com');
 });
 
-test('AI call uses the chosen provider endpoint', async ({ page }) => {
-  await page.route('https://models.github.ai/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ choices: [{ message: { content: '```js\nconsole.log(42)\n```\n- prints 42' } }] }) }));
-  await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click(); await page.fill('#key', 'github_pat_test'); await page.fill('#ask', 'print 42'); await page.click('#gen');
+test('AI generate calls Gemini and fills the editor', async ({ page }) => {
+  await page.route('https://generativelanguage.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '```js\nconsole.log(42)\n```\n- prints 42' }] } }] }) }));
+  await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click(); await page.fill('#key', 'AIza-test'); await page.fill('#ask', 'print 42'); await page.click('#gen');
   await expect(page.locator('#code')).toHaveValue('console.log(42)'); await expect(page.locator('#explain')).toContainText('prints 42');
+});
+
+test('AI errors are shown to the user', async ({ page }) => {
+  await page.route('https://generativelanguage.googleapis.com/**', r => r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { message: 'model not found' } }) }));
+  await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click(); await page.fill('#key', 'AIza-test'); await page.fill('#ask', 'x'); await page.click('#gen');
+  await expect(page.locator('#gstat')).toContainText('model not found');
 });
 
 test('exercise auto-check: wrong fails, right passes', async ({ page }) => {
