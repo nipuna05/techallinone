@@ -26,9 +26,11 @@ for (let b = 0; b < todo.length; b += BATCH) {
     const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/vnd.github+json', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28' },
       body: JSON.stringify({ model: MODEL, max_tokens: 1800, temperature: 0.2, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
-    const j = await r.json().catch(() => ({}));
+    const raw = await r.text(); let j = {}; try { j = JSON.parse(raw); } catch { /* non-JSON body */ }
+    if (!r.ok || !j.choices) console.log(`  HTTP ${r.status} ${r.headers.get('content-type')} body: ${raw.slice(0, 300).replace(/s+/g, ' ')}`);
     if (!r.ok) { const e = new Error(j.error?.message || j.message || 'HTTP ' + r.status); e.status = r.status; throw e; }
     const txt = j.choices?.[0]?.message?.content || '';
+    if (!txt.includes('[')) throw new Error('model returned no JSON array');
     const arr = JSON.parse(txt.slice(txt.indexOf('['), txt.lastIndexOf(']') + 1));
     for (const o of arr) {
       const it = chunk[o.n]; if (!it || typeof o.s !== 'string') continue;
