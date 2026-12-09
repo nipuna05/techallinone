@@ -976,6 +976,73 @@
         "data-ai"
       ],
       "kind": "job"
+    },
+    {
+      "name": "Azure Blog",
+      "url": "https://azure.microsoft.com/en-us/blog/feed/",
+      "roles": [
+        "devops",
+        "se",
+        "data-ai"
+      ],
+      "kind": "news",
+      "tech": "Azure"
+    },
+    {
+      "name": "Azure SDK Blog",
+      "url": "https://devblogs.microsoft.com/azure-sdk/feed/",
+      "roles": [
+        "se",
+        "devops"
+      ],
+      "kind": "news",
+      "tech": "Azure"
+    },
+    {
+      "name": "Visual Studio Blog",
+      "url": "https://devblogs.microsoft.com/visualstudio/feed/",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "PowerShell Community Blog",
+      "url": "https://devblogs.microsoft.com/powershell-community/feed/",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Azure CLI releases",
+      "url": "https://github.com/Azure/azure-cli/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Azure"
+    },
+    {
+      "name": "Bicep releases",
+      "url": "https://github.com/Azure/bicep/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Terraform / IaC"
+    },
+    {
+      "name": "PowerShell releases",
+      "url": "https://github.com/PowerShell/PowerShell/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": null
     }
   ],
   "base": "https://nipuna05.github.io/techallinone/"

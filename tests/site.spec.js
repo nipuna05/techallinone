@@ -25,6 +25,13 @@ test('search box is not autofilled and filters results', async ({ page }) => {
   await page.fill('#q', ''); await expect(cards(page).first()).toBeVisible(); expect(await cards(page).count()).toBe(before);
 });
 
+test('an autofilled email typed into the search box is wiped and results stay', async ({ page }) => {
+  const before = await cards(page).count();
+  await page.evaluate(() => { const q = document.getElementById('q'); q.value = 'admin@shopease.test'; q.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('#q')).toHaveValue(''); await expect(cards(page).first()).toBeVisible(); expect(await cards(page).count()).toBe(before);
+  await expect(page.locator('#key')).toHaveAttribute('autocomplete', 'new-password');
+});
+
 test('an autofilled email in the URL is ignored', async ({ page }) => {
   await page.goto('/#q=admin%40shopease.test'); await expect(cards(page).first()).toBeVisible(); await expect(page.locator('#q')).toHaveValue('');
 });

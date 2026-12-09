@@ -150,7 +150,9 @@
   }
 
   $('tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) { S.tab = t.dataset.t; S.limit = 60; render(); } };
-  $('q').oninput = e => { S.q = e.target.value.trim(); S.limit = 60; render(); };
+  const scrub = () => { const q = $('q'); if (/^\S+@\S+$/.test(q.value.trim())) { q.value = ''; if (S.q) { S.q = ''; render(); } } };
+  $('q').oninput = e => { scrub(); S.q = e.target.value.trim(); S.limit = 60; render(); };
+  [300, 1000, 2500].forEach(ms => setTimeout(scrub, ms)); $('q').addEventListener('change', scrub);
   $('range').onchange = e => { S.range = +e.target.value; render(); };
   $('sort').onchange = e => { S.sort = e.target.value; render(); };
   $('more').onclick = () => { S.limit += 60; render(); };

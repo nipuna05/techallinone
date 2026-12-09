@@ -13,7 +13,7 @@
 <header><div class="wrap">
   <div class="top">
     <div class="logo">Tech <b>All-in-One</b></div>
-    <input id="q" type="text" name="tech-feed-filter" role="searchbox" autocomplete="off" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" placeholder="Search titles, tech, sources…  ( / )">
+    <input id="q" type="text" name="tech-feed-filter" role="searchbox" autocomplete="off" inputmode="search" enterkeyhint="search" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" placeholder="Search titles, tech, sources…  ( / )">
     <select id="range" title="Time range" aria-label="Time range"><option value="1">Last 24h</option><option value="3">Last 3 days</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select>
     <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="source">By source</option></select>
     <button class="btn" id="theme" title="Toggle theme" aria-label="Toggle theme">🌓</button>
@@ -53,7 +53,7 @@
         <div class="row" id="ex"></div>
         <div class="row"><button class="btn pri" id="gen">✨ Generate</button><span id="gstat" class="mute"></span></div>
         <details id="keybox"><summary>🔑 Free Google Gemini key (personal account): stored only in this browser</summary>
-          <input id="key" type="password" name="ai-key" autocomplete="off" data-lpignore="true" data-1p-ignore>
+          <input id="key" type="password" name="ai-key" autocomplete="new-password" data-lpignore="true" data-1p-ignore>
           <input id="model" type="text" name="ai-model" autocomplete="off" aria-label="Model name" spellcheck="false">
           <p class="mute" id="keyhelp"></p>
           <p class="mute">Requests go straight from your browser to the provider. Never put a key in this repo. Use a personal account, not a company one.</p>
