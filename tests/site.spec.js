@@ -101,6 +101,15 @@ test('sources status page lists feeds and a summary', async ({ page }) => {
   await page.locator('#panel .chip', { hasText: 'Videos' }).click(); const v = await page.locator('#panel .rel-row').count(); expect(v).toBeLessThan(40); expect(v).toBeGreaterThan(5);
 });
 
+test('weekly digest shows sections and a Markdown export', async ({ page }) => {
+  await page.click('.tab[data-t="digest"]'); await page.locator('#panel .chip', { hasText: 'This week' }).click();
+  await expect(page.locator('#panel .card').first()).toBeVisible(); await expect(page).toHaveURL(/w=1/);
+  await page.locator('#panel .chip', { hasText: 'QA / Testing' }).click(); await expect(page.locator('#panel')).toContainText('Top news of the week');
+  await page.locator('#panel details summary').click(); const md = await page.locator('#mdOut').inputValue();
+  expect(md).toContain('# Tech weekly: QA / Testing'); expect(md).toContain('## Top news'); expect(md).toMatch(/- \[.+\]\(https:\/\/.+\)/);
+  await page.goto('about:blank'); await page.goto('/#t=digest&w=1&v=se'); await expect(page.locator('#panel')).toContainText('The week in tech');
+});
+
 test('digest has 10 items and an RSS link that returns XML', async ({ page, request }) => {
   await page.click('.tab[data-t="digest"]'); await expect(page.locator('#panel .card').first()).toBeVisible();
   expect(await page.locator('#panel .card').count()).toBeLessThanOrEqual(10);

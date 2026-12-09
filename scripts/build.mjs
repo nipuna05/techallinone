@@ -28,6 +28,17 @@ const digest = { generated: new Date(now).toISOString(), all: pick(fresh) };
 for (const r of cfg.roles) digest[r.id] = pick(fresh.filter(i => i.roles.includes(r.id)));
 await writeFile(path.join(out, 'digest.json'), JSON.stringify(digest));
 
+// ---- weekly digest: best of the last 7 days per role ----
+const D = 24 * H, scoreW = i => 10 - ((now - i.ts) / D) * 1.2 + (i.ai ? 1 : 0) + (i.techs.length ? 1 : 0) + (i.cert ? 1 : 0);
+const pickW = (list, n, cap = 2) => { const per = {}, res = []; for (const i of [...list].sort((a, b) => scoreW(b) - scoreW(a))) { if ((per[i.source] = (per[i.source] || 0) + 1) > cap) continue; res.push(slim(i)); if (res.length >= n) break; } return res; };
+const newestW = (list, n) => { const per = {}, res = []; for (const i of [...list].sort((a, b) => b.ts - a.ts)) { if ((per[i.source] = (per[i.source] || 0) + 1) > 2) continue; res.push(slim(i)); if (res.length >= n) break; } return res; };
+const weekNews = byKind('news').filter(i => i.ts > now - 7 * D && langOf(i) === 'en' && !i.rel), weekVid = byKind('video').filter(i => i.ts > now - 14 * D), weekJobs = byKind('job').filter(i => i.ts > now - 14 * D && langOf(i) === 'en');
+const relList = Object.entries(data.releases || {}).map(([name, v]) => ({ name, ...v })).filter(r => r.ts > now - 14 * D).sort((a, b) => b.ts - a.ts);
+const weekly = { generated: new Date(now).toISOString(), weekStart: new Date(now - 7 * D).toISOString().slice(0, 10) };
+for (const key of ['all', ...cfg.roles.map(r => r.id)]) { const has = i => key === 'all' || i.roles.includes(key);
+  weekly[key] = { news: pickW(weekNews.filter(has), 12), videos: newestW(weekVid.filter(has), 5), jobs: newestW(weekJobs.filter(has), 5), releases: relList.filter(r => key === 'all' || (r.roles || []).includes(key)).slice(0, 6) }; }
+await writeFile(path.join(out, 'weekly.json'), JSON.stringify(weekly));
+
 // ---- trends: mentions in the last 3 days vs the previous 7 ----
 const cnt = {};
 for (const i of byKind('news')) { if (i.rel || langOf(i) !== 'en') continue; const d = (now - i.ts) / (24 * H); if (d > 10) continue;
