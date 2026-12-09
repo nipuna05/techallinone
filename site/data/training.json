@@ -17,7 +17,7 @@
  {"title":"HashiCorp Developer Tutorials","url":"https://developer.hashicorp.com/tutorials","desc":"Terraform and Vault learning paths.","roles":["devops"],"techs":["Terraform / IaC"],"type":"Course"},
  {"title":"Scrum Guide","url":"https://scrumguides.org","desc":"The official definition of Scrum, free in 30+ languages.","roles":["pm"],"techs":["Agile / Scrum"],"type":"Docs"},
  {"title":"Atlassian Agile Coach","url":"https://www.atlassian.com/agile","desc":"Agile, Scrum, Kanban and project management tutorials.","roles":["pm","ba"],"techs":["Agile / Scrum"],"type":"Course"},
- {"title":"BABOK / IIBA Resources","url":"https://www.iiba.org/business-analysis-body-of-knowledge/","desc":"Business analysis body of knowledge and certifications.","roles":["ba"],"techs":["Requirements / BA"],"type":"Docs"},
+ {"title":"BABOK / IIBA Resources","url":"https://www.iiba.org/career-resources/a-business-analysis-professionals-foundation-for-success/babok/","desc":"Business analysis body of knowledge and certifications.","roles":["ba"],"techs":["Requirements / BA"],"type":"Docs"},
  {"title":"Bridging the Gap","url":"https://www.bridging-the-gap.com","desc":"Practical BA techniques, templates and training.","roles":["ba"],"techs":["Requirements / BA"],"type":"Course"},
  {"title":"Hugging Face Courses","url":"https://huggingface.co/learn","desc":"Free LLM, NLP and agents courses.","roles":["data-ai"],"techs":["AI / LLM","Python"],"type":"Course"},
  {"title":"Anthropic Courses","url":"https://www.anthropic.com/learn","desc":"Learn to build with Claude, with prompting and API guides.","roles":["data-ai","se"],"techs":["AI / LLM"],"type":"Course"},

@@ -9,7 +9,7 @@
   const cache = {};
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
-  const VIEW_TABS = ['digest', 'trends', 'roadmap'];
+  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs'];
   const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en', onlyNew: false };
   const lastVisit = +(localStorage.getItem('lastVisit') || 0);
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
@@ -139,6 +139,37 @@
     }); upd();
   }
 
+  // ---------- certifications ----------
+  const LEVELS = ['Entry', 'Associate', 'Professional', 'Expert'];
+  async function renderCerts() {
+    const certs = await load('certs'), v = $('panel'); v.replaceChildren();
+    const st = store.get('certs', {}), role = S.vrole, lvl = S.clevel || 'all';
+    v.append(el('h2', 'vh', '🏅 Certifications and exam prep'), el('p', 'mute', 'Ordered from entry level upwards. Prices, prerequisites and exam codes change: always confirm on the official page. Mark your own progress; it is saved in this browser.'));
+    const pills = el('div', 'chips'); [{ id: 'all', icon: '🌍', name: 'All roles' }, ...meta.roles].forEach(r => { const c = el('button', 'chip' + (role === r.id ? ' on' : ''), r.icon + ' ' + r.name); c.onclick = () => { S.vrole = r.id; render(); }; pills.append(c); }); v.append(pills);
+    const lv = el('div', 'chips'); ['all', ...LEVELS].forEach(l => { const c = el('button', 'chip' + (lvl === l ? ' on' : ''), l === 'all' ? 'All levels' : l); c.onclick = () => { S.clevel = l; render(); }; lv.append(c); }); v.append(lv);
+    const list = certs.filter(c => (role === 'all' || c.roles.includes(role)) && (lvl === 'all' || c.level === lvl)).sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
+    const passed = list.filter(c => st[c.id] === 'passed').length, studying = list.filter(c => st[c.id] === 'studying').length;
+    v.append(el('p', 'mute', list.length + ' certifications · ' + studying + ' studying · ' + passed + ' passed'));
+    const g = el('div', 'grid');
+    list.forEach(c => {
+      const card = el('div', 'card'), b = el('div', 'body'), m = el('div', 'meta');
+      m.append(el('span', 'new rel lvl-' + c.level.toLowerCase(), c.level.toUpperCase()), el('span', '', c.issuer)); b.append(m, el('h3', '', c.name));
+      if (c.note) b.append(el('p', '', c.note));
+      const tags = el('div', 'tags'); c.roles.forEach(r => roleName[r] && tags.append(el('span', 'tag r', roleName[r].icon + ' ' + roleName[r].name))); (c.techs || []).forEach(t => tags.append(el('span', 'tag', t))); b.append(tags);
+      const act = el('div', 'row');
+      const a1 = el('a', 'chip', '🔗 Official page'); a1.href = safeUrl(c.url); a1.target = '_blank'; a1.rel = 'noopener noreferrer'; act.append(a1);
+      const a2 = el('a', 'chip', '📚 Study'); a2.href = safeUrl(c.study); a2.target = '_blank'; a2.rel = 'noopener noreferrer'; act.append(a2);
+      const sel = el('select'); sel.setAttribute('aria-label', 'My progress for ' + c.name); [['', '⚪ Not started'], ['studying', '📖 Studying'], ['passed', '✅ Passed']].forEach(([val, t]) => sel.append(new Option(t, val)));
+      sel.value = st[c.id] || ''; sel.onchange = () => { const s2 = store.get('certs', {}); if (sel.value) s2[c.id] = sel.value; else delete s2[c.id]; store.set('certs', s2); renderCerts(); }; act.append(sel);
+      b.append(act); card.append(b); g.append(card);
+    });
+    if (!list.length) g.append(el('div', 'empty', 'No certifications for this filter.')); v.append(g);
+    // latest certification news for the chosen role
+    const news = (await load('news')).filter(i => (i.cert || /certif|exam voucher|exam prep/i.test(i.title)) && (i.lang || 'en') === 'en' && (role === 'all' || i.roles.includes(role))).slice(0, 6);
+    if (news.length) { v.append(el('h2', 'vh', '📰 Latest certification news')); const ng = el('div', 'grid'); news.forEach(i => ng.append(card_(i))); v.append(ng); }
+  }
+  const card_ = i => card(i);
+
   // ---------- main render ----------
   const TITLES = { news: 'News', video: 'Videos', job: 'Jobs', training: 'Training' };
   async function render() {
@@ -148,7 +179,7 @@
     $('range').hidden = !['news', 'video', 'job'].includes(S.tab); $('sort').hidden = !['news', 'video', 'job'].includes(S.tab);
     document.title = (TITLES[S.tab] ? TITLES[S.tab] + ' · ' : '') + 'Tech All-in-One';
     writeHash();
-    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); }
+    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); }
     catch (e) { const t = isFeed ? $('grid') : $('panel'); t.replaceChildren(el('div', 'empty', 'Could not load data: ' + e.message)); }
   }
 

@@ -48,7 +48,7 @@
  {"t":"Leading with AI","d":"Where AI helps planning and reporting, and where it needs review.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM"}
 ],
 "ba":[
- {"t":"BA fundamentals","d":"The BA role, business needs vs solutions, stakeholder analysis.","res":[["IIBA BABOK","https://www.iiba.org/business-analysis-body-of-knowledge/"]],"tech":"Requirements / BA"},
+ {"t":"BA fundamentals","d":"The BA role, business needs vs solutions, stakeholder analysis.","res":[["IIBA BABOK","https://www.iiba.org/career-resources/a-business-analysis-professionals-foundation-for-success/babok/"]],"tech":"Requirements / BA"},
  {"t":"Elicitation","d":"Interviews, workshops, observation, surveys, document analysis.","res":[["Bridging the Gap","https://www.bridging-the-gap.com"]]},
  {"t":"Requirements writing","d":"User stories, acceptance criteria (Given/When/Then), non-functional requirements.","res":[["Mountain Goat user stories","https://www.mountaingoatsoftware.com/agile/user-stories"]],"tech":"Requirements / BA","lab":"Write 3 user stories with Given/When/Then acceptance criteria for a login page"},
  {"t":"Process and data modelling","d":"BPMN, UML use cases, ERDs, wireframes.","res":[["BPMN intro (Camunda)","https://camunda.com/bpmn/"]]},

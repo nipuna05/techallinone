@@ -85,3 +85,6 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 
 .chk{flex-direction:row!important;align-items:center;gap:6px!important;color:var(--ink)!important;font-size:13px!important}.chk input{width:16px;height:16px}.chk b{color:var(--acc)}
 .langbar .btn{font-size:13px;padding:5px 12px}
+
+.lvl-entry{background:#16a34a!important}.lvl-associate{background:#2563eb!important}.lvl-professional{background:#7c3aed!important}.lvl-expert{background:#dc2626!important}
+.card .row select{font-size:13px;padding:4px 8px}
