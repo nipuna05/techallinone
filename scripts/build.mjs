@@ -1,0 +1,48 @@
+// Turns data/items.json into small per-tab files for the site + digest, trends, releases and RSS feeds.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const cfg = JSON.parse(await readFile(path.join(root, 'scripts/sources.json'), 'utf8'));
+const data = JSON.parse(await readFile(path.join(root, 'data/items.json'), 'utf8'));
+const out = path.join(root, 'site/data'), rssDir = path.join(root, 'site/rss');
+await mkdir(out, { recursive: true }); await mkdir(rssDir, { recursive: true });
+const now = Date.now(), H = 36e5;
+
+const slim = i => { const o = { title: i.title, link: i.link, source: i.source, roles: i.roles, techs: i.techs, ts: i.ts };
+  if (i.thumb) o.thumb = i.thumb; if (i.ai) o.ai = i.ai; if (!i.ai && i.summary) o.summary = i.summary.slice(0, 220);
+  if (i.rel) o.rel = i.rel; if (i.cert) o.cert = true; return o; };
+const byKind = k => data.items.filter(i => i.kind === k);
+for (const k of ['news', 'video', 'job']) await writeFile(path.join(out, `${k}.json`), JSON.stringify(byKind(k).map(slim)));
+
+// ---- digest: top 10 per role (and overall), source-diverse ----
+const score = i => { const age = (now - i.ts) / H; return 12 - Math.min(age, 72) / 6 + (i.ai ? 1 : 0) + (i.techs.length ? 1 : 0) + (i.rel ? -3 : 0) + (i.cert ? 1 : 0); };
+const pick = (list, n = 10) => { const per = {}, res = [];
+  for (const i of [...list].sort((a, b) => score(b) - score(a))) { if ((per[i.source] = (per[i.source] || 0) + 1) > 2) continue; res.push(slim(i)); if (res.length >= n) break; } return res; };
+const fresh = byKind('news').filter(i => i.ts > now - 72 * H);
+const digest = { generated: new Date(now).toISOString(), all: pick(fresh) };
+for (const r of cfg.roles) digest[r.id] = pick(fresh.filter(i => i.roles.includes(r.id)));
+await writeFile(path.join(out, 'digest.json'), JSON.stringify(digest));
+
+// ---- trends: mentions in the last 3 days vs the previous 7 ----
+const cnt = {};
+for (const i of byKind('news')) { if (i.rel) continue; const d = (now - i.ts) / (24 * H); if (d > 10) continue;
+  for (const t of i.techs) (cnt[t] ||= { a: 0, b: 0 })[d <= 3 ? 'a' : 'b']++; }
+const rows = Object.entries(cnt).map(([tech, { a, b }]) => ({ tech, now: a, prev: b, ratio: +(((a / 3) + .5) / ((b / 7) + .5)).toFixed(2) }));
+const trending = rows.filter(r => r.now >= 3).sort((x, y) => y.ratio - x.ratio).slice(0, 12);
+const hot = [...rows].sort((x, y) => y.now - x.now).slice(0, 12);
+const releases = Object.entries(data.releases || {}).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.ts - x.ts);
+await writeFile(path.join(out, 'trends.json'), JSON.stringify({ trending, hot, releases }));
+
+// ---- meta ----
+const counts = {}; data.items.forEach(i => counts[i.kind] = (counts[i.kind] || 0) + 1);
+await writeFile(path.join(out, 'meta.json'), JSON.stringify({ updated: data.updated, roles: cfg.roles, techs: cfg.techs ? Object.keys(cfg.techs) : [], sources: data.sources.map(({ name, ok }) => ({ name, ok })), counts, last24: byKind('news').filter(i => i.ts > now - 24 * H).length }));
+
+// ---- RSS: one feed per role + all ----
+const esc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+const rss = (title, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(title)}</title><link>${cfg.base}</link><description>Daily top tech updates picked by Tech All-in-One</description><lastBuildDate>${new Date(now).toUTCString()}</lastBuildDate>\n` +
+  items.map(i => `<item><title>${esc(i.title)}</title><link>${esc(i.link)}</link><guid isPermaLink="true">${esc(i.link)}</guid><pubDate>${new Date(i.ts).toUTCString()}</pubDate><source url="${esc(cfg.base)}">${esc(i.source)}</source><description>${esc((i.ai && i.ai.s) || i.summary || '')}</description></item>`).join('\n') + `\n</channel></rss>\n`;
+await writeFile(path.join(rssDir, 'all.xml'), rss('Tech All-in-One · Top today', pick(fresh, 20)));
+for (const r of cfg.roles) await writeFile(path.join(rssDir, `${r.id}.xml`), rss(`Tech All-in-One · ${r.name}`, pick(fresh.filter(i => i.roles.includes(r.id)), 20)));
+console.log(`build: news ${counts.news || 0}, video ${counts.video || 0}, job ${counts.job || 0}; trending ${trending.length}; releases ${releases.length}`);

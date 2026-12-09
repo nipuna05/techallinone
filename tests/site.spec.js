@@ -1,0 +1,115 @@
+import { test, expect } from '@playwright/test';
+
+const cards = p => p.locator('#grid .card');
+test.beforeEach(async ({ page }) => { page.on('pageerror', e => { throw e; }); await page.goto('/'); await expect(cards(page).first()).toBeVisible(); });
+
+test('home shows news cards, filters and stats', async ({ page }) => {
+  await expect(page).toHaveTitle(/Tech All-in-One/);
+  expect(await cards(page).count()).toBeGreaterThan(10);
+  await expect(page.locator('#roles .chip')).toHaveCount(8);
+  await expect(page.locator('#stats')).toContainText('live sources');
+});
+
+test('search box is not autofilled and filters results', async ({ page }) => {
+  await expect(page.locator('#q')).toHaveAttribute('autocomplete', 'off');
+  const before = await cards(page).count();
+  await page.fill('#q', 'zzzzqqqq-no-match'); await expect(page.locator('.empty')).toBeVisible(); await expect(page.locator('#more')).toBeHidden();
+  await page.fill('#q', ''); await expect(cards(page).first()).toBeVisible(); expect(await cards(page).count()).toBe(before);
+});
+
+test('an autofilled email in the URL is ignored', async ({ page }) => {
+  await page.goto('/#q=admin%40shopease.test'); await expect(cards(page).first()).toBeVisible(); await expect(page.locator('#q')).toHaveValue('');
+});
+
+test('role filter keeps only that role', async ({ page }) => {
+  const before = await cards(page).count();
+  await page.locator('#roles .chip', { hasText: 'QA' }).click();
+  const n = await cards(page).count(); expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(before);
+  for (const t of await cards(page).locator('.tag.r').allTextContents().then(a => a.slice(0, 1))) expect(t).toBeTruthy();
+  await expect(page.locator('#grid .card:not(:has(.tag.r:has-text("QA")))')).toHaveCount(0);
+  await expect(page).toHaveURL(/r=qa/);
+});
+
+test('technology chips filter and can be cleared', async ({ page }) => {
+  const chip = page.locator('#techs .chip').first(); await chip.click(); await expect(page.locator('#techs .chip.on')).toHaveCount(1);
+  await page.locator('#techs .chip.on').click(); await expect(page.locator('#techs .chip.on')).toHaveCount(0);
+});
+
+for (const [tab, sel] of [['video', '#grid .card'], ['job', '#grid .card'], ['training', '#grid .card'], ['digest', '#panel .card'], ['trends', '#panel .rel-row'], ['roadmap', '#panel .step']]) {
+  test(`tab "${tab}" renders content`, async ({ page }) => {
+    await page.click(`.tab[data-t="${tab}"]`); await expect(page.locator(sel).first()).toBeVisible();
+    await expect(page.locator('.empty', { hasText: 'Could not load' })).toHaveCount(0);
+  });
+}
+
+test('digest has 10 items and an RSS link that returns XML', async ({ page, request }) => {
+  await page.click('.tab[data-t="digest"]'); await expect(page.locator('#panel .card').first()).toBeVisible();
+  expect(await page.locator('#panel .card').count()).toBeLessThanOrEqual(10);
+  const href = await page.locator('#panel a.lnk').getAttribute('href'); const r = await request.get('/' + href);
+  expect(r.ok()).toBeTruthy(); expect(await r.text()).toContain('<rss');
+});
+
+test('saving a card shows it under Saved and survives reload', async ({ page }) => {
+  const title = await cards(page).first().locator('h3').textContent();
+  await cards(page).first().locator('.save').click();
+  await page.reload(); await page.click('.tab[data-t="saved"]'); await expect(page.locator('#grid .card h3', { hasText: title })).toBeVisible();
+});
+
+test('roadmap progress persists', async ({ page }) => {
+  await page.click('.tab[data-t="roadmap"]'); await page.locator('.step input[type=checkbox]').first().check();
+  await expect(page.locator('#panel > p.mute').last()).toContainText('1 of');
+  await page.reload(); await expect(page.locator('.step input[type=checkbox]').first()).toBeChecked();
+});
+
+test('roadmap "Practice with AI" opens the lab prefilled', async ({ page }) => {
+  await page.click('.tab[data-t="roadmap"]'); await page.locator('.step .chip.pri').first().click();
+  await expect(page.locator('#lab')).toBeVisible(); await expect(page.locator('#ask')).not.toHaveValue(''); await expect(page.locator('#mode')).toHaveValue('learn');
+});
+
+test('lab sub-panels are mutually exclusive', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await expect(page.locator('#sBuild')).toBeVisible(); await expect(page.locator('#sEx')).toBeHidden();
+  await page.click('.sub[data-s="ex"]'); await expect(page.locator('#sEx')).toBeVisible(); await expect(page.locator('#sBuild')).toBeHidden();
+});
+
+test('lab runs JavaScript in the sandbox', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.locator('#lang').selectOption('JavaScript');
+  await page.fill('#code', 'console.log("hi " + (1+2))'); await page.click('#run'); await expect(page.locator('#out')).toContainText('hi 3');
+});
+
+test('AI without a key asks for the key instead of failing', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.fill('#ask', 'debounce'); await page.click('#gen');
+  await expect(page.locator('#gstat')).toContainText('API key');
+});
+
+test('exercise auto-check: wrong fails, right passes', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.click('.sub[data-s="ex"]'); await page.locator('#exPick').selectOption('js-sum-evens');
+  await page.click('#exRun'); await expect(page.locator('#exRes .bad').first()).toBeVisible();
+  await page.fill('#exCode', 'function sumEvens(a){return a.filter(n=>n%2===0).reduce((x,y)=>x+y,0)}'); await page.click('#exRun');
+  await expect(page.locator('#exRes')).toContainText('All tests pass'); await expect(page.locator('#exRes .bad')).toHaveCount(0);
+});
+
+test('quiz round gives feedback and a score', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.click('.sub[data-s="quiz"]'); await page.click('#qzStart');
+  for (let i = 0; i < 5; i++) { await page.locator('.qo').first().click(); await page.locator('#qzBody .btn.pri').click(); }
+  await expect(page.locator('#qzBody')).toContainText('Score:');
+});
+
+test('snippets can be saved and reopened', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.fill('#code', 'console.log("keep me")');
+  page.once('dialog', d => d.accept('my snippet')); await page.click('#save');
+  await page.click('.sub[data-s="snip"]'); await expect(page.locator('#snipList')).toContainText('my snippet');
+  await page.locator('#snipList .btn', { hasText: 'Open' }).click(); await expect(page.locator('#code')).toHaveValue('console.log("keep me")');
+});
+
+test('PWA manifest and icons are valid', async ({ page, request }) => {
+  const href = await page.locator('link[rel=manifest]').getAttribute('href'); const m = await (await request.get('/' + href)).json();
+  expect(m.name).toBeTruthy(); for (const i of m.icons) expect((await request.get('/' + i.src)).ok()).toBeTruthy();
+});
+
+test('mobile layout has no horizontal scroll', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' }); const p = await ctx.newPage(); await p.goto('/');
+  await expect(cards(p).first()).toBeVisible();
+  for (const t of ['news', 'digest', 'trends', 'roadmap', 'lab']) { await p.click(`.tab[data-t="${t}"]`); await p.waitForTimeout(150);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `overflow on ${t}`).toBeTruthy(); }
+  await ctx.close();
+});

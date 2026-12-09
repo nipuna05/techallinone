@@ -81,7 +81,9 @@
       "roles": [
         "qa"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "Playwright"
     },
     {
       "name": "Cypress releases",
@@ -89,7 +91,9 @@
       "roles": [
         "qa"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "Cypress"
     },
     {
       "name": "Selenium releases",
@@ -97,7 +101,9 @@
       "roles": [
         "qa"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "Selenium"
     },
     {
       "name": "k6 releases",
@@ -106,7 +112,9 @@
         "qa",
         "devops"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "k6"
     },
     {
       "name": "DEV · testing",
@@ -155,7 +163,9 @@
       "roles": [
         "se"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "JavaScript"
     },
     {
       "name": "TypeScript releases",
@@ -163,7 +173,9 @@
       "roles": [
         "se"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "TypeScript"
     },
     {
       "name": "Martin Fowler",
@@ -254,7 +266,9 @@
       "roles": [
         "devops"
       ],
-      "kind": "news"
+      "kind": "news",
+      "release": true,
+      "tech": "Terraform / IaC"
     },
     {
       "name": "DEV · devops",
@@ -709,6 +723,260 @@
         "ba"
       ],
       "kind": "video"
+    },
+    {
+      "name": "Kubernetes releases",
+      "url": "https://github.com/kubernetes/kubernetes/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Kubernetes"
+    },
+    {
+      "name": "Docker (Moby) releases",
+      "url": "https://github.com/moby/moby/releases.atom",
+      "roles": [
+        "devops",
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Docker"
+    },
+    {
+      "name": "React releases",
+      "url": "https://github.com/facebook/react/releases.atom",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "React"
+    },
+    {
+      "name": "Angular releases",
+      "url": "https://github.com/angular/angular/releases.atom",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Angular"
+    },
+    {
+      "name": "Vue releases",
+      "url": "https://github.com/vuejs/core/releases.atom",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Vue"
+    },
+    {
+      "name": "Next.js releases",
+      "url": "https://github.com/vercel/next.js/releases.atom",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "React"
+    },
+    {
+      "name": "Go releases",
+      "url": "https://github.com/golang/go/tags.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Go"
+    },
+    {
+      "name": "Rust releases",
+      "url": "https://github.com/rust-lang/rust/releases.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Rust"
+    },
+    {
+      "name": "Python releases",
+      "url": "https://github.com/python/cpython/tags.atom",
+      "roles": [
+        "se",
+        "data-ai"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Python"
+    },
+    {
+      "name": ".NET Runtime releases",
+      "url": "https://github.com/dotnet/runtime/releases.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": ".NET / C#"
+    },
+    {
+      "name": "VS Code releases",
+      "url": "https://github.com/microsoft/vscode/releases.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": null
+    },
+    {
+      "name": "Vitest releases",
+      "url": "https://github.com/vitest-dev/vitest/releases.atom",
+      "roles": [
+        "se",
+        "qa"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "JavaScript"
+    },
+    {
+      "name": "Jest releases",
+      "url": "https://github.com/jestjs/jest/releases.atom",
+      "roles": [
+        "se",
+        "qa"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "JavaScript"
+    },
+    {
+      "name": "pytest releases",
+      "url": "https://github.com/pytest-dev/pytest/releases.atom",
+      "roles": [
+        "qa",
+        "se"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Python"
+    },
+    {
+      "name": "Appium releases",
+      "url": "https://github.com/appium/appium/releases.atom",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "Appium"
+    },
+    {
+      "name": "Prometheus releases",
+      "url": "https://github.com/prometheus/prometheus/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": null
+    },
+    {
+      "name": "Ansible releases",
+      "url": "https://github.com/ansible/ansible/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": null
+    },
+    {
+      "name": "Claude Code releases",
+      "url": "https://github.com/anthropics/claude-code/releases.atom",
+      "roles": [
+        "se",
+        "data-ai"
+      ],
+      "kind": "news",
+      "release": true,
+      "tech": "AI / LLM"
+    },
+    {
+      "name": "AWS What's New",
+      "url": "https://aws.amazon.com/about-aws/whats-new/recent/feed/",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news",
+      "limit": 40
+    },
+    {
+      "name": "Google Cloud Blog",
+      "url": "https://cloudblog.withgoogle.com/rss/",
+      "roles": [
+        "devops",
+        "data-ai"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "AWS Training & Certification",
+      "url": "https://aws.amazon.com/blogs/training-and-certification/feed/",
+      "roles": [
+        "devops",
+        "data-ai",
+        "security"
+      ],
+      "kind": "news",
+      "cert": true
+    },
+    {
+      "name": "We Work Remotely · Programming",
+      "url": "https://weworkremotely.com/categories/remote-programming-jobs.rss",
+      "roles": [
+        "se"
+      ],
+      "kind": "job"
+    },
+    {
+      "name": "We Work Remotely · DevOps",
+      "url": "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
+      "roles": [
+        "devops"
+      ],
+      "kind": "job",
+      "limit": 25
+    },
+    {
+      "name": "Jobicy",
+      "url": "https://jobicy.com/?feed=job_feed",
+      "roles": [
+        "se"
+      ],
+      "kind": "job"
+    },
+    {
+      "name": "Python.org Jobs",
+      "url": "https://www.python.org/jobs/feed/rss/",
+      "roles": [
+        "se",
+        "data-ai"
+      ],
+      "kind": "job"
     }
-  ]
+  ],
+  "base": "https://nipuna05.github.io/techallinone/"
 }

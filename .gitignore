@@ -1,1 +1,10 @@
 node_modules
+test-results
+playwright-report
+site/data/news.json
+site/data/video.json
+site/data/job.json
+site/data/digest.json
+site/data/trends.json
+site/data/meta.json
+site/rss/

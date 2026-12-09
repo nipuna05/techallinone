@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(await readFile(path.join(root, 'scripts/sources.json'), 'utf8'));
-const outFile = path.join(root, 'site/data/items.json');
+const outFile = path.join(root, 'data/items.json');
 const KEEP_DAYS = 30, MAX_ITEMS = 4000, PER_FEED = 25, TIMEOUT = 20000;
 
 const techRx = Object.entries(cfg.techs).map(([name, rx]) => [name, new RegExp(rx, 'i')]);
@@ -26,9 +26,9 @@ const attr = (block, name, a) => {
   return m ? decode(m[1]) : '';
 };
 
-function parseFeed(xml) {
+function parseFeed(xml, limit = PER_FEED) {
   const blocks = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
-  return blocks.slice(0, PER_FEED).map(b => {
+  return blocks.slice(0, limit).map(b => {
     let link = tag(b, 'link').trim();
     if (!link || link.includes('<')) {
       const m = b.match(/<link\b[^>]*\brel="alternate"[^>]*\bhref="([^"]+)"/i) || b.match(/<link\b[^>]*\bhref="([^"]+)"/i);
@@ -42,7 +42,10 @@ function parseFeed(xml) {
   }).filter(i => i.title && /^https?:\/\//.test(i.link));
 }
 
-async function get(url) {
+async function get(url, tries = 2) {
+  try { return await get1(url); } catch (e) { if (tries > 1) { await new Promise(r => setTimeout(r, 1500)); return get(url, tries - 1); } throw e; }
+}
+async function get1(url) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), TIMEOUT);
   try {
     const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'TechAllInOne-feed-reader/1.0', Accept: 'application/rss+xml, application/atom+xml, text/xml, */*' } });
@@ -51,22 +54,33 @@ async function get(url) {
   } finally { clearTimeout(t); }
 }
 
-let existing = [];
-try { existing = JSON.parse(await readFile(outFile, 'utf8')).items || []; } catch {}
+let existing = [], releases = {};
+try { const old = JSON.parse(await readFile(outFile, 'utf8')); existing = old.items || []; releases = old.releases || {}; } catch {}
 
 const now = Date.now(), status = [], fresh = [];
 await Promise.all(cfg.feeds.map(async f => {
   try {
-    const items = parseFeed(await get(f.url));
+    const items = parseFeed(await get(f.url), f.limit || PER_FEED);
     if (!items.length) throw new Error('no items parsed');
     status.push({ name: f.name, ok: true, count: items.length });
+    if (f.release) {
+      // newest entry that looks like a real version (skip chore commits, branches, nightlies)
+      const good = items.filter(i => /\d+\.\d+/.test(i.title) && !/^chore|^\[|branch|nightly/i.test(i.title));
+      let top = null;
+      for (const i of (good.length ? good : items)) {
+        let ts = Date.parse(i.date); if (isNaN(ts)) ts = now;
+        if (!top || ts > top.ts) top = { version: ((i.title.match(/v?\d+(\.\d+)+(-[\w.]+)?/) || [i.title])[0]).slice(0, 40), link: i.link, ts };
+      }
+      if (top) releases[f.name.replace(/ releases$/, '')] = { ...top, tech: f.tech || null, roles: f.roles };
+    }
     for (const i of items) {
       let ts = Date.parse(i.date); if (isNaN(ts) || ts > now + 864e5) ts = now;
       const text = i.title + ' ' + i.summary;
       fresh.push({
         id: i.link, title: i.title, link: i.link, summary: i.summary, thumb: i.thumb || undefined,
         source: f.name, kind: f.kind, roles: f.roles,
-        techs: techRx.filter(([, rx]) => rx.test(text)).map(([n]) => n),
+        techs: f.release ? (f.tech ? [f.tech] : []) : [...new Set([...(f.tech ? [f.tech] : []), ...techRx.filter(([, rx]) => rx.test(text)).map(([n]) => n)])],
+        ...(f.release ? { rel: f.name.replace(/ releases$/, '') } : {}), ...(f.cert ? { cert: true } : {}),
         ts,
       });
     }
@@ -84,7 +98,7 @@ for (const i of [...existing, ...fresh]) {
 const items = [...map.values()].sort((a, b) => b.ts - a.ts).slice(0, MAX_ITEMS);
 
 await mkdir(path.dirname(outFile), { recursive: true });
-await writeFile(outFile, JSON.stringify({ updated: new Date(now).toISOString(), roles: cfg.roles, techs: Object.keys(cfg.techs), sources: status, items }));
+await writeFile(outFile, JSON.stringify({ updated: new Date(now).toISOString(), releases, roles: cfg.roles, techs: Object.keys(cfg.techs), sources: status, items }));
 const bad = status.filter(s => !s.ok);
 console.log(`items: ${items.length} (new this run: ${fresh.length}) | feeds ok: ${status.length - bad.length}/${status.length}`);
 bad.forEach(s => console.log(`  FAILED ${s.name}: ${s.error}`));

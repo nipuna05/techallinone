@@ -1,8 +1,8 @@
-name: Daily update + deploy
+name: Daily update + test + deploy
 on:
-  schedule: [{ cron: '0 */6 * * *' }]   # every 6 hours (UTC); the site is "checked daily" at minimum
+  schedule: [{ cron: '0 */6 * * *' }]   # every 6 hours (UTC)
   workflow_dispatch:
-  push: { branches: [main], paths: ['site/**', 'scripts/**', '.github/workflows/**'] }
+  push: { branches: [main], paths: ['site/**', 'scripts/**', 'tests/**', 'package.json', '.github/workflows/**'] }
 permissions: { contents: write, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
@@ -11,15 +11,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - run: node scripts/fetch.mjs
       - run: node scripts/summarize.mjs
         env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
       - name: Commit refreshed data
         run: |
           git config user.name "tech-bot"; git config user.email "bot@users.noreply.github.com"
-          git add site/data/items.json
+          git add data/items.json
           git diff --cached --quiet || (git commit -m "chore: refresh feed data" && git pull --rebase && git push)
+      - run: node scripts/build.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: test-results, if-no-files-found: ignore }
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

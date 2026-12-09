@@ -1,0 +1,77 @@
+{
+"qa":[
+ {"t":"Testing fundamentals","d":"Test levels, test design techniques (boundary, equivalence), bug reports, risk-based testing.","res":[["ISTQB Foundation syllabus","https://www.istqb.org/certifications/certified-tester-foundation-level"],["Ministry of Testing","https://www.ministryoftesting.com"]],"lab":"Explain boundary value analysis with a small example"},
+ {"t":"Web basics + browser DevTools","d":"HTTP, HTML/CSS selectors, network tab, console. You need this to locate and debug elements.","res":[["MDN Learn Web","https://developer.mozilla.org/en-US/docs/Learn"]],"tech":"CSS / HTML"},
+ {"t":"A programming language (JS/TS or Python)","d":"Variables, functions, arrays, async/await, modules. Enough to write readable tests.","res":[["freeCodeCamp","https://www.freecodecamp.org"],["javascript.info","https://javascript.info"]],"tech":"JavaScript","lab":"Teach me async/await in JavaScript"},
+ {"t":"UI automation with Playwright","d":"Locators, auto-waiting, assertions, fixtures, trace viewer, parallel runs.","res":[["Playwright docs","https://playwright.dev/docs/intro"],["Test Automation University","https://testautomationu.com"]],"tech":"Playwright","lab":"Playwright locator for a login form using getByRole"},
+ {"t":"API testing","d":"REST, status codes, auth, contract checks with Postman or Playwright request context.","res":[["Postman Learning Center","https://learning.postman.com"]],"tech":"Postman","lab":"Playwright API test that checks a 200 and a JSON field"},
+ {"t":"CI/CD and reporting","d":"Run tests on every commit (GitHub Actions / Azure DevOps), publish HTML reports, handle flaky tests.","res":[["GitHub Actions docs","https://docs.github.com/actions"]],"tech":"CI/CD","lab":"GitHub Actions job that runs Playwright tests"},
+ {"t":"Performance testing","d":"Load, stress and soak tests with k6 or JMeter; read percentiles, find bottlenecks.","res":[["k6 docs","https://grafana.com/docs/k6/latest/"]],"tech":"k6","lab":"k6 script ramping to 50 users for 1 minute"},
+ {"t":"AI-assisted testing","d":"Use LLMs to draft test cases and scripts, then review them like a human. Know the limits.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM"}
+],
+"se":[
+ {"t":"Core language + data structures","d":"Pick one language (JS/TS, Python, C#, Java). Learn collections, recursion, big-O basics.","res":[["roadmap.sh","https://roadmap.sh"],["freeCodeCamp","https://www.freecodecamp.org"]],"tech":"JavaScript","lab":"Teach me Big-O with a simple loop example"},
+ {"t":"Git and collaboration","d":"Branching, pull requests, code review, resolving conflicts.","res":[["Pro Git book","https://git-scm.com/book"]],"tech":"CI/CD"},
+ {"t":"Web fundamentals + HTTP","d":"HTML, CSS, how browsers and servers talk, REST, JSON.","res":[["MDN Learn Web","https://developer.mozilla.org/en-US/docs/Learn"]],"tech":"CSS / HTML"},
+ {"t":"A framework (React / .NET / Spring / Django)","d":"Build a small CRUD app end to end with routing, state and validation.","res":[["React docs","https://react.dev/learn"],["Microsoft Learn .NET","https://learn.microsoft.com/training/dotnet/"]],"tech":"React"},
+ {"t":"Databases and SQL","d":"Joins, indexes, transactions; one relational DB and basic NoSQL ideas.","res":[["SQLBolt","https://sqlbolt.com"]],"tech":"Data / SQL","lab":"SQL query to find duplicate emails in a users table"},
+ {"t":"Testing and clean code","d":"Unit and integration tests, refactoring, design patterns, SOLID.","res":[["Refactoring Guru","https://refactoring.guru"]],"lab":"Teach me dependency injection with a short example"},
+ {"t":"Docker and deployment","d":"Containerise your app, run it in CI, deploy to a cloud service.","res":[["Docker Get Started","https://docs.docker.com/get-started/"]],"tech":"Docker"},
+ {"t":"Using AI coding tools well","d":"Prompting, reviewing generated code, security and licence awareness.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM"}
+],
+"ui":[
+ {"t":"Design principles","d":"Hierarchy, spacing, colour and typography. Learn why layouts feel good.","res":[["Laws of UX","https://lawsofux.com"]],"tech":"Figma / Design"},
+ {"t":"HTML + CSS mastery","d":"Semantic HTML, flexbox, grid, responsive design, modern CSS.","res":[["web.dev Learn CSS","https://web.dev/learn/css"]],"tech":"CSS / HTML","lab":"CSS grid layout with 3 responsive columns"},
+ {"t":"Figma","d":"Frames, auto-layout, components, variants, prototyping, developer handoff.","res":[["Figma Learn","https://help.figma.com/hc/en-us/categories/360002051613-Get-started"]],"tech":"Figma / Design"},
+ {"t":"Accessibility (WCAG)","d":"Contrast, keyboard use, ARIA, screen reader basics. It is part of quality, not an extra.","res":[["web.dev Accessibility","https://web.dev/learn/accessibility"]],"lab":"Accessible button vs div with a click handler, show the difference"},
+ {"t":"UX research","d":"User interviews, usability tests, personas, journey maps.","res":[["Nielsen Norman Group","https://www.nngroup.com/articles/"]]},
+ {"t":"Design systems","d":"Tokens, component libraries, documentation, working with developers.","res":[["Smashing Magazine","https://www.smashingmagazine.com"]]},
+ {"t":"JavaScript for designers","d":"Enough JS and a framework (React/Vue) to build interactive prototypes.","res":[["javascript.info","https://javascript.info"]],"tech":"React"}
+],
+"devops":[
+ {"t":"Linux and shell","d":"Filesystem, permissions, processes, bash scripting, ssh.","res":[["roadmap.sh DevOps","https://roadmap.sh/devops"]],"lab":"Bash loop that renames all .txt files to .bak"},
+ {"t":"Networking basics","d":"DNS, TCP/IP, HTTP/TLS, load balancers, firewalls.","res":[["Cloudflare Learning","https://www.cloudflare.com/learning/"]]},
+ {"t":"Git and CI/CD","d":"Pipelines as code with GitHub Actions, Azure DevOps or GitLab CI.","res":[["GitHub Actions docs","https://docs.github.com/actions"]],"tech":"CI/CD","lab":"GitHub Actions workflow that builds and tests a Node app"},
+ {"t":"Docker","d":"Images, layers, multi-stage builds, compose.","res":[["Docker Get Started","https://docs.docker.com/get-started/"]],"tech":"Docker","lab":"Multi-stage Dockerfile for a Node app"},
+ {"t":"Kubernetes","d":"Pods, deployments, services, config, Helm, basic troubleshooting.","res":[["Kubernetes tutorials","https://kubernetes.io/docs/tutorials/"]],"tech":"Kubernetes"},
+ {"t":"Infrastructure as Code","d":"Terraform or Bicep: state, modules, environments.","res":[["HashiCorp tutorials","https://developer.hashicorp.com/tutorials"]],"tech":"Terraform / IaC"},
+ {"t":"A cloud (AWS / Azure / GCP)","d":"Compute, storage, identity, networking; get one associate certification.","res":[["AWS Skill Builder","https://skillbuilder.aws"],["Microsoft Learn","https://learn.microsoft.com/training/"]],"tech":"AWS"},
+ {"t":"Observability and security","d":"Metrics, logs, traces, alerts, secrets management, supply-chain basics.","res":[["Prometheus docs","https://prometheus.io/docs/introduction/overview/"]],"tech":"Security"}
+],
+"pm":[
+ {"t":"Project and product basics","d":"Scope, schedule, stakeholders, risks; the difference between project and product thinking.","res":[["Atlassian Agile Coach","https://www.atlassian.com/agile"]],"tech":"Agile / Scrum"},
+ {"t":"Scrum and Kanban","d":"Roles, events, artifacts; flow metrics and WIP limits.","res":[["Scrum Guide","https://scrumguides.org"]],"tech":"Agile / Scrum"},
+ {"t":"Estimation and planning","d":"Story points, roadmaps, release planning, capacity.","res":[["Mountain Goat Software","https://www.mountaingoatsoftware.com/blog"]]},
+ {"t":"Backlog and prioritisation","d":"User stories, MoSCoW, RICE, outcomes over output.","res":[["Roman Pichler","https://www.romanpichler.com/blog/"]],"tech":"Requirements / BA"},
+ {"t":"Metrics (DORA, flow, OKRs)","d":"Measure delivery and outcomes without gaming the numbers.","res":[["DORA","https://dora.dev"]]},
+ {"t":"Tooling: Jira / Azure DevOps","d":"Boards, dashboards, workflows, reports.","res":[["Atlassian Jira docs","https://support.atlassian.com/jira-software-cloud/"]],"tech":"Agile / Scrum"},
+ {"t":"Leading with AI","d":"Where AI helps planning and reporting, and where it needs review.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM"}
+],
+"ba":[
+ {"t":"BA fundamentals","d":"The BA role, business needs vs solutions, stakeholder analysis.","res":[["IIBA BABOK","https://www.iiba.org/business-analysis-body-of-knowledge/"]],"tech":"Requirements / BA"},
+ {"t":"Elicitation","d":"Interviews, workshops, observation, surveys, document analysis.","res":[["Bridging the Gap","https://www.bridging-the-gap.com"]]},
+ {"t":"Requirements writing","d":"User stories, acceptance criteria (Given/When/Then), non-functional requirements.","res":[["Mountain Goat user stories","https://www.mountaingoatsoftware.com/agile/user-stories"]],"tech":"Requirements / BA","lab":"Write 3 user stories with Given/When/Then acceptance criteria for a login page"},
+ {"t":"Process and data modelling","d":"BPMN, UML use cases, ERDs, wireframes.","res":[["BPMN intro (Camunda)","https://camunda.com/bpmn/"]]},
+ {"t":"SQL and data analysis","d":"Answer questions yourself: joins, aggregates, Excel / Power BI basics.","res":[["SQLBolt","https://sqlbolt.com"]],"tech":"Data / SQL","lab":"SQL: total orders per customer, top 5"},
+ {"t":"Working with QA and devs","d":"Traceability, UAT, grooming, change control.","res":[["Atlassian Agile Coach","https://www.atlassian.com/agile"]],"tech":"Agile / Scrum"},
+ {"t":"AI for BAs","d":"Use AI to draft requirements and summarise meetings, then validate with stakeholders.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM"}
+],
+"data-ai":[
+ {"t":"Python and notebooks","d":"Python, pandas, numpy, Jupyter.","res":[["Kaggle Learn","https://www.kaggle.com/learn"]],"tech":"Python","lab":"pandas: group by a column and compute the mean"},
+ {"t":"SQL and data modelling","d":"Joins, window functions, star schemas.","res":[["SQLBolt","https://sqlbolt.com"]],"tech":"Data / SQL"},
+ {"t":"Statistics and ML basics","d":"Distributions, regression, classification, overfitting, evaluation.","res":[["Hugging Face courses","https://huggingface.co/learn"]],"tech":"AI / LLM"},
+ {"t":"LLMs and prompting","d":"How LLMs work, prompting patterns, context windows, cost and limits.","res":[["Anthropic courses","https://www.anthropic.com/learn"]],"tech":"AI / LLM","lab":"Teach me few-shot prompting with an example"},
+ {"t":"RAG and tool use","d":"Embeddings, vector search, tool calling, evaluation of answers.","res":[["Hugging Face courses","https://huggingface.co/learn"]],"tech":"AI / LLM"},
+ {"t":"Data pipelines","d":"Batch vs stream, orchestration, data quality tests.","res":[["Microsoft Learn","https://learn.microsoft.com/training/"]],"tech":"Data / SQL"},
+ {"t":"MLOps and responsible AI","d":"Deploy, monitor drift, bias, privacy.","res":[["Google ML crash course","https://developers.google.com/machine-learning/crash-course"]]}
+],
+"security":[
+ {"t":"Security fundamentals","d":"CIA triad, threat modelling, least privilege, common attacker goals.","res":[["roadmap.sh Cyber Security","https://roadmap.sh/cyber-security"]],"tech":"Security"},
+ {"t":"Networking and Linux","d":"TCP/IP, DNS, TLS, firewalls, Linux hardening.","res":[["TryHackMe","https://tryhackme.com"]]},
+ {"t":"Web app security (OWASP Top 10)","d":"Injection, broken auth, XSS, SSRF and how to test for them.","res":[["OWASP Top 10","https://owasp.org/www-project-top-ten/"],["PortSwigger Academy","https://portswigger.net/web-security"]],"tech":"Security"},
+ {"t":"Cryptography and identity","d":"Hashing, TLS, JWT/OAuth, SSO, MFA.","res":[["Auth0 docs","https://auth0.com/docs"]]},
+ {"t":"Cloud and DevSecOps","d":"IAM, secrets, SAST/DAST, dependency scanning in CI.","res":[["GitHub Security docs","https://docs.github.com/code-security"]],"tech":"CI/CD"},
+ {"t":"Incident response","d":"Detect, contain, eradicate, recover, post-mortem.","res":[["NIST Incident Response","https://csrc.nist.gov/projects/incident-response"]]},
+ {"t":"Certifications","d":"Security+, then CEH/OSCP or cloud security (CCSP, AWS Security).","res":[["AWS Training & Certification","https://aws.amazon.com/certification/"]]}
+]
+}
