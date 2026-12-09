@@ -446,6 +446,269 @@
         "se"
       ],
       "kind": "video"
+    },
+    {
+      "name": "TestGuild (Joe Colantonio)",
+      "url": "https://testguild.com/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Automation Panda",
+      "url": "https://automationpanda.com/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Ultimate QA",
+      "url": "https://www.ultimateqa.com/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Abstracta",
+      "url": "https://abstracta.us/blog/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Katalon Blog",
+      "url": "https://katalon.com/resources-center/blog/rss.xml",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Software Testing Help",
+      "url": "https://www.softwaretestinghelp.com/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Testsigma Blog",
+      "url": "https://testsigma.com/blog/feed/",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Applitools Blog",
+      "url": "https://applitools.com/blog/feed/",
+      "roles": [
+        "qa",
+        "ui"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · Playwright Week",
+      "url": "https://dev.to/feed/playwrightweek",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Business Analyst Learnings",
+      "url": "https://feeds.feedburner.com/BusinessAnalystLearnings",
+      "roles": [
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Mountain Goat Software",
+      "url": "https://www.mountaingoatsoftware.com/blog/rss",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Roman Pichler",
+      "url": "https://www.romanpichler.com/feed/",
+      "roles": [
+        "pm",
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Nimblework",
+      "url": "https://www.nimblework.com/feed/",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Product Coalition",
+      "url": "https://www.productcoalition.com/feed",
+      "roles": [
+        "pm",
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "SVPG (Marty Cagan)",
+      "url": "https://www.svpg.com/feed/",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Product Talk",
+      "url": "https://www.producttalk.org/feed/",
+      "roles": [
+        "pm",
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Lenny's Newsletter",
+      "url": "https://www.lennysnewsletter.com/feed",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "InfoQ",
+      "url": "https://www.infoq.com/feed",
+      "roles": [
+        "se",
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Stack Overflow Blog",
+      "url": "https://stackoverflow.blog/feed/",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "The New Stack",
+      "url": "https://thenewstack.io/feed/",
+      "roles": [
+        "devops",
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Mukesh Otwani",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCcTII5pbZYkU4fgFtb4uesg",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Execute Automation",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCO1aucBAJgFR8odzfXOZ5uw",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "LetCode with Koushik",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCNcnqL0P17hISKlOxTjkJ0g",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Automation Step by Step",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCTt7pyY-o0eltq14glaG5dg",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Software Testing Mentor",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCzOMBStlSDfyai6rWdK3hWw",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "SDET- QA",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC46vj6mN-6kZm5RYWWqebsg",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "TestGuild (YouTube)",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC1IuOajCAtHvLyZgkIK47dQ",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Cypress.io (YouTube)",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC-EOsTo2l2x39e4JmSaWNRQ",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Playwright (YouTube)",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC46Zj8pDH5tDosqm1gd7WTg",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Rahul Shetty Academy",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgx5SDcUQWCQ_1CNneQzCRw",
+      "roles": [
+        "qa"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "IIBA (YouTube)",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCtpU0wWTg_QBEXnp4HujLEg",
+      "roles": [
+        "ba"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Product School",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC6hlQ0x6kPbAGjYkoz53cvA",
+      "roles": [
+        "pm",
+        "ba"
+      ],
+      "kind": "video"
     }
   ]
 }
