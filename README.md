@@ -9,7 +9,7 @@ News · Today's top 10 (+ RSS per role) · Trends & latest releases · Videos ·
 
 ## How it works
 1. `scripts/fetch.mjs` reads `scripts/sources.json` (100+ feeds), tags roles/technologies, keeps 30 days into `data/items.json`.
-2. `scripts/summarize.mjs` (optional) adds AI one-line summaries when the `ANTHROPIC_API_KEY` secret exists.
+2. `scripts/summarize.mjs` adds AI one-line summaries via GitHub Models (free tier) using the workflow's built-in `GITHUB_TOKEN`. No secret to set up; it skips quietly if unavailable.
 3. `scripts/build.mjs` writes small per-tab files into `site/data/`, the digest, trends and `site/rss/*.xml`.
 4. Playwright tests (`tests/`) must pass, then the `site/` folder deploys to GitHub Pages.
 Runs every 6 hours via `.github/workflows/daily.yml`.
@@ -22,4 +22,4 @@ npm run serve                    # http://localhost:4173
 npm test                         # browser tests
 ```
 Add a source: edit `scripts/sources.json` (set `release: true` + `tech` for GitHub release feeds, `kind: "job"` for jobs).
-The AI Lab uses your own API key, stored only in your browser.
+The AI Lab uses your own free key (GitHub Models token or Google Gemini key from a personal account), stored only in your browser.

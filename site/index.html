@@ -52,10 +52,12 @@
         <label>Describe only the part you want<textarea id="ask" rows="4" placeholder="e.g. a function that retries a failed API call 3 times with backoff"></textarea></label>
         <div class="row" id="ex"></div>
         <div class="row"><button class="btn pri" id="gen">✨ Generate</button><span id="gstat" class="mute"></span></div>
-        <details id="keybox"><summary>🔑 API key (Anthropic): stored only in this browser</summary>
-          <input id="key" type="password" name="anthropic-key" placeholder="sk-ant-…" autocomplete="off" data-lpignore="true" data-1p-ignore>
-          <select id="model" aria-label="Model"><option value="claude-haiku-5-5">Haiku 5.5 (fast, cheap)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (better)</option></select>
-          <p class="mute">Requests go straight from your browser to api.anthropic.com. Never put a key in this repo. Use a key with a spend limit.</p>
+        <details id="keybox"><summary>🔑 Free AI key (personal account): stored only in this browser</summary>
+          <select id="prov" aria-label="AI provider"><option value="github">GitHub Models (free)</option><option value="gemini">Google Gemini (free)</option></select>
+          <input id="key" type="password" name="ai-key" autocomplete="off" data-lpignore="true" data-1p-ignore>
+          <input id="model" type="text" name="ai-model" autocomplete="off" aria-label="Model name" spellcheck="false">
+          <p class="mute" id="keyhelp"></p>
+          <p class="mute">Requests go straight from your browser to the provider. Never put a key in this repo. Use a personal account, not a company one.</p>
         </details>
         <div id="explain" class="explain"></div>
       </div>

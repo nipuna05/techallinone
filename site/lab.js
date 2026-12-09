@@ -22,14 +22,30 @@
   };
 
   // ---------- AI helper ----------
+  // Providers: both are free-tier options that work with a personal account (no company API needed).
+  const PROVIDERS = {
+    github: { label: 'GitHub Models', model: 'openai/gpt-4.1-mini', ph: 'github_pat_… (fine-grained token with Models: read)',
+      help: 'Create a fine-grained token at github.com/settings/personal-access-tokens with the "Models: read" permission. It is kept only in this browser and sent only to models.github.ai.' },
+    gemini: { label: 'Google Gemini', model: 'gemini-2.5-flash', ph: 'AIza… (free key from aistudio.google.com)',
+      help: 'Get a free key at aistudio.google.com/apikey with a personal Google account. It is kept only in this browser and sent only to Google.' },
+  };
   const getKey = () => $('key').value.trim();
+  function applyProvider() { const p = PROVIDERS[$('prov').value]; $('key').placeholder = p.ph; $('keyhelp').textContent = p.help;
+    $('key').value = localStorage.getItem('key:' + $('prov').value) || ''; $('model').value = localStorage.getItem('model:' + $('prov').value) || p.model; }
   async function askAI(system, user, maxTokens = 1200) {
-    const key = getKey(); if (!key) { $('keybox').open = true; throw new Error('Add your API key in the Build tab first.'); }
-    localStorage.setItem('akey', key);
-    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: $('model').value, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }) });
-    const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || 'HTTP ' + r.status);
-    return j.content.map(b => b.text || '').join('');
+    const key = getKey(), prov = $('prov').value, model = $('model').value.trim() || PROVIDERS[prov].model;
+    if (!key) { $('keybox').open = true; throw new Error('Add your API key in the Build tab first (free GitHub or Gemini key, see the 🔑 box).'); }
+    localStorage.setItem('key:' + prov, key); localStorage.setItem('model:' + prov, model); localStorage.setItem('prov', prov);
+    let r;
+    try {
+      r = prov === 'gemini'
+        ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { maxOutputTokens: maxTokens } }) })
+        : await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/vnd.github+json', authorization: 'Bearer ' + key, 'x-github-api-version': '2022-11-28' },
+            body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+    } catch (e) { throw new Error(`Network/CORS error calling ${PROVIDERS[prov].label}. ` + (prov === 'github' ? 'If this persists, switch the provider to Google Gemini in the 🔑 box.' : 'Check your connection and key.')); }
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || j.message || 'HTTP ' + r.status);
+    return prov === 'gemini' ? (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('') : (j.choices?.[0]?.message?.content || '');
   }
 
   // ---------- sub tabs ----------
@@ -39,8 +55,9 @@
 
   // ---------- Build & Learn ----------
   const sel = $('lang'); Object.keys(LANGS).forEach(l => sel.append(new Option(l, l)));
-  $('key').value = localStorage.getItem('akey') || ''; $('model').value = localStorage.getItem('amodel') || 'claude-haiku-5-5';
-  $('key').onchange = e => localStorage.setItem('akey', e.target.value.trim()); $('model').onchange = e => localStorage.setItem('amodel', e.target.value);
+  $('prov').value = localStorage.getItem('prov') || 'github'; applyProvider();
+  $('prov').onchange = () => { localStorage.setItem('prov', $('prov').value); applyProvider(); };
+  $('key').onchange = e => localStorage.setItem('key:' + $('prov').value, e.target.value.trim()); $('model').onchange = e => localStorage.setItem('model:' + $('prov').value, e.target.value.trim());
   function refresh() {
     const L = LANGS[sel.value], ex = $('ex'); ex.replaceChildren();
     L.ex.forEach(t => { const c = el('button', 'chip', t); c.onclick = () => { $('ask').value = t; }; ex.append(c); });

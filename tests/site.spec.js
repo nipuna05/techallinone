@@ -81,6 +81,18 @@ test('AI without a key asks for the key instead of failing', async ({ page }) =>
   await expect(page.locator('#gstat')).toContainText('API key');
 });
 
+test('AI provider switch updates the key hint', async ({ page }) => {
+  await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click();
+  await expect(page.locator('#key')).toHaveAttribute('placeholder', /github_pat/);
+  await page.locator('#prov').selectOption('gemini'); await expect(page.locator('#key')).toHaveAttribute('placeholder', /AIza/); await expect(page.locator('#model')).toHaveValue(/gemini/);
+});
+
+test('AI call uses the chosen provider endpoint', async ({ page }) => {
+  await page.route('https://models.github.ai/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ choices: [{ message: { content: '```js\nconsole.log(42)\n```\n- prints 42' } }] }) }));
+  await page.click('.tab[data-t="lab"]'); await page.locator('#keybox summary').click(); await page.fill('#key', 'github_pat_test'); await page.fill('#ask', 'print 42'); await page.click('#gen');
+  await expect(page.locator('#code')).toHaveValue('console.log(42)'); await expect(page.locator('#explain')).toContainText('prints 42');
+});
+
 test('exercise auto-check: wrong fails, right passes', async ({ page }) => {
   await page.click('.tab[data-t="lab"]'); await page.click('.sub[data-s="ex"]'); await page.locator('#exPick').selectOption('js-sum-evens');
   await page.click('#exRun'); await expect(page.locator('#exRes .bad').first()).toBeVisible();
