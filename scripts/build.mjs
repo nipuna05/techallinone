@@ -9,6 +9,10 @@ const data = JSON.parse(await readFile(path.join(root, 'data/items.json'), 'utf8
 const out = path.join(root, 'site/data'), rssDir = path.join(root, 'site/rss');
 await mkdir(out, { recursive: true }); await mkdir(rssDir, { recursive: true });
 const now = Date.now(), H = 36e5;
+import { refineRoles } from './roles.mjs';
+let refinedCount = 0, emptied = 0;
+for (const i of data.items) { const r = refineRoles(i); if (r.length !== i.roles.length) { refinedCount++; if (!r.length) emptied++; } i.roles = r; }
+console.log(`roles refined on ${refinedCount} items from broad feeds (${emptied} now have no role, still visible under All)`);
 
 import { detectLang } from './lang.mjs';
 const langOf = i => i.lang ||= detectLang(i.title + '. ' + (i.summary || ''));
