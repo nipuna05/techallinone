@@ -94,6 +94,13 @@ test('compare tab shows a side-by-side table with live rows', async ({ page }) =
   await page.locator('table.cmp tr.live').last().locator('.chip').first().click(); await expect(page.locator('#grid .card').first()).toBeVisible(); await expect(page).toHaveURL(/k=/);
 });
 
+test('sources status page lists feeds and a summary', async ({ page }) => {
+  await page.goto('/'); await expect(cards(page).first()).toBeVisible(); await page.click('footer a[href="#t=sources"]');
+  await expect(page.locator('#panel .rel-row').first()).toBeVisible(); expect(await page.locator('#panel .rel-row').count()).toBeGreaterThan(50);
+  await expect(page.locator('#panel .stats')).toContainText('healthy');
+  await page.locator('#panel .chip', { hasText: 'Videos' }).click(); const v = await page.locator('#panel .rel-row').count(); expect(v).toBeLessThan(40); expect(v).toBeGreaterThan(5);
+});
+
 test('digest has 10 items and an RSS link that returns XML', async ({ page, request }) => {
   await page.click('.tab[data-t="digest"]'); await expect(page.locator('#panel .card').first()).toBeVisible();
   expect(await page.locator('#panel .card').count()).toBeLessThanOrEqual(10);

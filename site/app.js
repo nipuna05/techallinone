@@ -9,7 +9,7 @@
   const cache = {};
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
-  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs', 'compare'];
+  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs', 'compare', 'sources'];
   const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en', onlyNew: false };
   const lastVisit = +(localStorage.getItem('lastVisit') || 0);
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
@@ -190,6 +190,22 @@
     wrap.append(tb); v.append(wrap);
   }
 
+  // ---------- sources status ----------
+  async function renderSources() {
+    const v = $('panel'); v.replaceChildren(); const now = Date.now(), QUIET = 14 * 864e5;
+    const rows = meta.sources.map(s => ({ ...s, state: !s.ok ? (s.fails >= 3 ? 'down' : 'blip') : (!s.newest || now - s.newest > QUIET ? 'quiet' : 'ok') }));
+    const n = k => rows.filter(r => r.state === k).length, order = { down: 0, blip: 1, quiet: 2, ok: 3 };
+    v.append(el('h2', 'vh', '📡 Sources status'), el('p', 'mute', 'Every feed the site reads, as of the last update (' + ago(Date.parse(meta.updated)) + '). A single failure is usually a temporary block; items already collected stay on the site.'));
+    const sum = el('div', 'stats'); [[n('ok'), '✅ healthy'], [n('quiet'), '🕒 quiet (nothing new in 14 days)'], [n('blip'), '⚠ failed last run'], [n('down'), '🛑 failing 3+ runs']].forEach(([c, l]) => { const s = el('span'); s.append(el('b', '', c), ' ' + l); sum.append(s); }); v.append(sum);
+    const f = el('div', 'chips'); const kinds = ['all', 'news', 'video', 'job']; kinds.forEach(k => { const c = el('button', 'chip' + ((S.skind || 'all') === k ? ' on' : ''), k === 'all' ? 'All' : k === 'news' ? 'News' : k === 'video' ? 'Videos' : 'Jobs'); c.onclick = () => { S.skind = k; render(); }; f.append(c); }); v.append(f);
+    const tb = el('div', 'rel-table src');
+    rows.filter(r => (S.skind || 'all') === 'all' || r.kind === S.skind).sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name)).forEach(r => {
+      const d = el('div', 'rel-row src-' + r.state); d.append(el('b', '', r.name));
+      const info = r.state === 'ok' ? r.items + ' items' : r.state === 'quiet' ? (r.newest ? 'quiet · last item ' + ago(r.newest) : 'quiet · nothing in the last 30 days') : r.state === 'blip' ? 'failed once' + (r.error ? ': ' + r.error : '') : 'failing ' + r.fails + ' runs' + (r.error ? ': ' + r.error : '');
+      d.append(el('span', 'mute', info), el('span', 'badge', { ok: '✅', quiet: '🕒', blip: '⚠', down: '🛑' }[r.state])); tb.append(d);
+    }); v.append(tb);
+  }
+
   // ---------- main render ----------
   const TITLES = { news: 'News', video: 'Videos', job: 'Jobs', training: 'Training' };
   async function render() {
@@ -199,7 +215,7 @@
     $('range').hidden = !['news', 'video', 'job'].includes(S.tab); $('sort').hidden = !['news', 'video', 'job'].includes(S.tab);
     document.title = (TITLES[S.tab] ? TITLES[S.tab] + ' · ' : '') + 'Tech All-in-One';
     writeHash();
-    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); else if (S.tab === 'compare') await renderCompare(); }
+    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); else if (S.tab === 'compare') await renderCompare(); else if (S.tab === 'sources') await renderSources(); }
     catch (e) { const t = isFeed ? $('grid') : $('panel'); t.replaceChildren(el('div', 'empty', 'Could not load data: ' + e.message)); }
   }
 

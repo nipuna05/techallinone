@@ -54,8 +54,8 @@ async function get1(url) {
   } finally { clearTimeout(t); }
 }
 
-let existing = [], releases = {};
-try { const old = JSON.parse(await readFile(outFile, 'utf8')); existing = old.items || []; releases = old.releases || {}; } catch {}
+let existing = [], releases = {}, health = {};
+try { const old = JSON.parse(await readFile(outFile, 'utf8')); existing = old.items || []; releases = old.releases || {}; health = old.health || {}; } catch {}
 
 const now = Date.now(), status = [], fresh = [];
 await Promise.all(cfg.feeds.map(async f => {
@@ -87,6 +87,7 @@ await Promise.all(cfg.feeds.map(async f => {
   } catch (e) { status.push({ name: f.name, ok: false, error: String(e.message || e) }); }
 }));
 
+for (const s of status) { const h = (health[s.name] ||= { fails: 0, lastOk: null }); if (s.ok) { h.fails = 0; h.lastOk = now; } else h.fails++; }
 const map = new Map();
 for (const i of [...existing, ...fresh]) {
   if (i.ts < now - KEEP_DAYS * 864e5) continue;
@@ -98,7 +99,7 @@ for (const i of [...existing, ...fresh]) {
 const items = [...map.values()].sort((a, b) => b.ts - a.ts).slice(0, MAX_ITEMS);
 
 await mkdir(path.dirname(outFile), { recursive: true });
-await writeFile(outFile, JSON.stringify({ updated: new Date(now).toISOString(), releases, roles: cfg.roles, techs: Object.keys(cfg.techs), sources: status, items }));
+await writeFile(outFile, JSON.stringify({ updated: new Date(now).toISOString(), health, releases, roles: cfg.roles, techs: Object.keys(cfg.techs), sources: status, items }));
 const bad = status.filter(s => !s.ok);
 console.log(`items: ${items.length} (new this run: ${fresh.length}) | feeds ok: ${status.length - bad.length}/${status.length}`);
 bad.forEach(s => console.log(`  FAILED ${s.name}: ${s.error}`));

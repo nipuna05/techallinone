@@ -39,8 +39,12 @@ const releases = Object.entries(data.releases || {}).map(([name, v]) => ({ name,
 await writeFile(path.join(out, 'trends.json'), JSON.stringify({ trending, hot, releases }));
 
 // ---- meta ----
+const feedByName = Object.fromEntries(cfg.feeds.map(f => [f.name, f])), stat = {};
+for (const i of data.items) { const s = (stat[i.source] ||= { items: 0, newest: 0 }); s.items++; s.newest = Math.max(s.newest, i.ts); }
+const sourceRows = data.sources.map(({ name, ok, error }) => { const f = feedByName[name] || {}, st = stat[name] || { items: 0, newest: 0 }, h = (data.health || {})[name] || {};
+  return { name, ok, ...(ok ? {} : { error: String(error || '').slice(0, 120) }), kind: f.kind || 'news', roles: f.roles || [], items: st.items, newest: st.newest || null, fails: h.fails || 0, lastOk: h.lastOk || null, ...(f.release ? { release: true } : {}) }; });
 const counts = {}, langs = {}; data.items.forEach(i => { counts[i.kind] = (counts[i.kind] || 0) + 1; langs[langOf(i)] = (langs[langOf(i)] || 0) + 1; });
-await writeFile(path.join(out, 'meta.json'), JSON.stringify({ updated: data.updated, roles: cfg.roles, techs: cfg.techs ? Object.keys(cfg.techs) : [], sources: data.sources.map(({ name, ok }) => ({ name, ok })), counts, langs, last24: byKind('news').filter(i => i.ts > now - 24 * H).length }));
+await writeFile(path.join(out, 'meta.json'), JSON.stringify({ updated: data.updated, roles: cfg.roles, techs: cfg.techs ? Object.keys(cfg.techs) : [], sources: sourceRows, counts, langs, last24: byKind('news').filter(i => i.ts > now - 24 * H).length }));
 
 // ---- RSS: one feed per role + all ----
 const esc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));

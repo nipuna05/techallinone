@@ -98,3 +98,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 .cmp ul{margin:0;padding-left:18px}.cmp li{margin:2px 0}
 .cmp tr.good td li::marker{color:var(--new)}.cmp tr.warn td li::marker{color:#f59e0b}
 .cmp tr.pick td{font-weight:600}.cmp tr.live td{background:color-mix(in srgb,var(--acc2) 45%,transparent)}
+
+.rel-table.src{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}.rel-row .badge{margin-left:auto}
+.src-down{border-color:#ef4444!important}.src-blip{border-color:#f59e0b!important}.src-quiet{opacity:.8}
+.rel-row.src-ok,.rel-row.src-quiet,.rel-row.src-blip,.rel-row.src-down{cursor:default}
+.rel-row .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
