@@ -10,6 +10,14 @@ test('home shows news cards, filters and stats', async ({ page }) => {
   await expect(page.locator('#stats')).toContainText('live sources');
 });
 
+test('language filter defaults to English and can show others', async ({ page }) => {
+  await expect(page.locator('#flang')).toHaveValue('en');
+  const en = await cards(page).count(); await page.locator('#flang').selectOption('all'); await page.waitForTimeout(200);
+  const all = await cards(page).count(); expect(all).toBeGreaterThanOrEqual(en);
+  await expect(page.locator('#flang option')).not.toHaveCount(1);
+  await page.reload(); await expect(page.locator('#flang')).toHaveValue('all');
+});
+
 test('search box is not autofilled and filters results', async ({ page }) => {
   await expect(page.locator('#q')).toHaveAttribute('autocomplete', 'off');
   const before = await cards(page).count();

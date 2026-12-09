@@ -10,7 +10,7 @@
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
   const VIEW_TABS = ['digest', 'trends', 'roadmap'];
-  const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all' };
+  const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en' };
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
   let saved = new Set(store.get('saved', []));
 
@@ -19,12 +19,12 @@
     const p = new URLSearchParams(location.hash.slice(1));
     S.tab = p.get('t') || 'news'; S.q = (p.get('q') || '').replace(/^\S+@\S+$/, ''); S.range = +(p.get('d') || 7);
     S.roles = new Set((p.get('r') || '').split(',').filter(Boolean)); S.techs = new Set((p.get('k') || '').split(',').filter(Boolean));
-    S.vrole = p.get('v') || 'all'; $('q').value = S.q; $('range').value = S.range;
+    S.vrole = p.get('v') || 'all'; S.lang = p.get('l') || localStorage.getItem('flang') || 'en'; $('q').value = S.q; $('range').value = S.range;
   };
   const writeHash = () => {
     const p = new URLSearchParams();
     if (S.tab !== 'news') p.set('t', S.tab); if (S.q) p.set('q', S.q); if (S.range !== 7) p.set('d', S.range);
-    if (S.roles.size) p.set('r', [...S.roles]); if (S.techs.size) p.set('k', [...S.techs]); if (S.vrole !== 'all') p.set('v', S.vrole);
+    if (S.roles.size) p.set('r', [...S.roles]); if (S.techs.size) p.set('k', [...S.techs]); if (S.vrole !== 'all') p.set('v', S.vrole); if (S.lang !== 'en') p.set('l', S.lang);
     history.replaceState(null, '', '#' + p);
   };
   const go = (tab, o = {}) => { S.tab = tab; S.roles = new Set(o.roles || []); S.techs = new Set(o.techs || []); S.q = o.q || ''; $('q').value = S.q; S.limit = 60; render(); scrollTo(0, 0); };
@@ -36,6 +36,7 @@
     if (ignore !== 'k' && S.techs.size && !(i.techs || []).some(t => S.techs.has(t))) return false;
     if (S.q) { const h = (i.title + ' ' + ((i.ai && i.ai.s) || i.summary || i.desc || '') + ' ' + (i.source || '') + ' ' + (i.techs || []).join(' ')).toLowerCase();
       if (!S.q.toLowerCase().split(/\s+/).every(w => h.includes(w))) return false; }
+    if (S.lang !== 'all' && S.tab !== 'saved' && S.tab !== 'training' && (i.lang || 'en') !== S.lang) return false;
     if (i.ts && S.tab !== 'saved' && i.ts < Date.now() - S.range * 864e5) return false;
     return true;
   };
@@ -52,6 +53,8 @@
     if (rank) m.append(el('span', 'rank', '#' + rank));
     if (i.ts) { if (Date.now() - i.ts < 864e5) m.append(el('span', 'new', 'NEW')); if (i.rel) m.append(el('span', 'new rel', 'RELEASE')); m.append(el('span', '', i.source + ' · ' + ago(i.ts))); }
     else m.append(el('span', '', i.type));
+    if (i.lang) { const tr = el('button', 'save tr', '🌐'); tr.title = 'Translate this page to English (opens Google Translate)'; tr.setAttribute('aria-label', 'Translate');
+      tr.onclick = e => { e.preventDefault(); e.stopPropagation(); window.open('https://translate.google.com/translate?sl=auto&tl=en&u=' + encodeURIComponent(i.link), '_blank', 'noopener'); }; m.append(tr); }
     if (i.link) { const on = saved.has(i.link), s = el('button', 'save' + (on ? ' on' : ''), on ? '★' : '☆'); s.title = 'Save'; s.setAttribute('aria-label', 'Save');
       s.onclick = e => { e.preventDefault(); e.stopPropagation(); saved.has(i.link) ? saved.delete(i.link) : saved.add(i.link); store.set('saved', [...saved]);
         s.classList.toggle('on'); s.textContent = saved.has(i.link) ? '★' : '☆'; }; m.append(s); }
@@ -63,7 +66,16 @@
   }
 
   // ---------- feed view ----------
+  const langName = c => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || c; } catch { return c; } };
+  function langSelect() {
+    const s = $('flang'); if (!s.dataset.ready) { s.dataset.ready = 1;
+      s.append(new Option('All languages', 'all')); Object.entries(meta.langs || { en: 1 }).sort((a, b) => (a[0] === 'en' ? -1 : b[0] === 'en' ? 1 : b[1] - a[1])).forEach(([c, n]) => s.append(new Option(`${langName(c)} (${n})`, c)));
+      s.onchange = () => { S.lang = s.value; localStorage.setItem('flang', S.lang); S.limit = 60; render(); }; }
+    if (![...s.options].some(o => o.value === S.lang)) S.lang = 'en'; s.value = S.lang;
+    $('langnote').textContent = S.lang === 'en' ? 'Showing English. Pick another language, or All, to see the rest. 🌐 on a card translates it.' : '';
+  }
   async function renderFeed() {
+    langSelect();
     const base = await pool(), rc = {}, tc = {};
     base.filter(i => matches(i, 'r')).forEach(i => i.roles.forEach(r => rc[r] = (rc[r] || 0) + 1));
     base.filter(i => matches(i, 'k')).forEach(i => (i.techs || []).forEach(t => tc[t] = (tc[t] || 0) + 1));

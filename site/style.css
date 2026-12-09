@@ -79,3 +79,6 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 @media(max-width:640px){#panel .chips{flex-wrap:wrap;overflow:visible}}
 
 [hidden]{display:none!important}
+
+.langbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:12px}.langbar label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+.save.tr{margin-left:6px;font-size:14px}.meta .save:first-of-type{margin-left:auto}

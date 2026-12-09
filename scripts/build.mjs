@@ -10,7 +10,10 @@ const out = path.join(root, 'site/data'), rssDir = path.join(root, 'site/rss');
 await mkdir(out, { recursive: true }); await mkdir(rssDir, { recursive: true });
 const now = Date.now(), H = 36e5;
 
+import { detectLang } from './lang.mjs';
+const langOf = i => i.lang ||= detectLang(i.title + '. ' + (i.summary || ''));
 const slim = i => { const o = { title: i.title, link: i.link, source: i.source, roles: i.roles, techs: i.techs, ts: i.ts };
+  if (langOf(i) !== 'en') o.lang = i.lang;
   if (i.thumb) o.thumb = i.thumb; if (i.ai) o.ai = i.ai; if (!i.ai && i.summary) o.summary = i.summary.slice(0, 220);
   if (i.rel) o.rel = i.rel; if (i.cert) o.cert = true; return o; };
 const byKind = k => data.items.filter(i => i.kind === k);
@@ -20,14 +23,14 @@ for (const k of ['news', 'video', 'job']) await writeFile(path.join(out, `${k}.j
 const score = i => { const age = (now - i.ts) / H; return 12 - Math.min(age, 72) / 6 + (i.ai ? 1 : 0) + (i.techs.length ? 1 : 0) + (i.rel ? -3 : 0) + (i.cert ? 1 : 0); };
 const pick = (list, n = 10) => { const per = {}, res = [];
   for (const i of [...list].sort((a, b) => score(b) - score(a))) { if ((per[i.source] = (per[i.source] || 0) + 1) > 2) continue; res.push(slim(i)); if (res.length >= n) break; } return res; };
-const fresh = byKind('news').filter(i => i.ts > now - 72 * H);
+const fresh = byKind('news').filter(i => i.ts > now - 72 * H && langOf(i) === 'en');
 const digest = { generated: new Date(now).toISOString(), all: pick(fresh) };
 for (const r of cfg.roles) digest[r.id] = pick(fresh.filter(i => i.roles.includes(r.id)));
 await writeFile(path.join(out, 'digest.json'), JSON.stringify(digest));
 
 // ---- trends: mentions in the last 3 days vs the previous 7 ----
 const cnt = {};
-for (const i of byKind('news')) { if (i.rel) continue; const d = (now - i.ts) / (24 * H); if (d > 10) continue;
+for (const i of byKind('news')) { if (i.rel || langOf(i) !== 'en') continue; const d = (now - i.ts) / (24 * H); if (d > 10) continue;
   for (const t of i.techs) (cnt[t] ||= { a: 0, b: 0 })[d <= 3 ? 'a' : 'b']++; }
 const rows = Object.entries(cnt).map(([tech, { a, b }]) => ({ tech, now: a, prev: b, ratio: +(((a / 3) + .5) / ((b / 7) + .5)).toFixed(2) }));
 const trending = rows.filter(r => r.now >= 3).sort((x, y) => y.ratio - x.ratio).slice(0, 12);
@@ -36,8 +39,8 @@ const releases = Object.entries(data.releases || {}).map(([name, v]) => ({ name,
 await writeFile(path.join(out, 'trends.json'), JSON.stringify({ trending, hot, releases }));
 
 // ---- meta ----
-const counts = {}; data.items.forEach(i => counts[i.kind] = (counts[i.kind] || 0) + 1);
-await writeFile(path.join(out, 'meta.json'), JSON.stringify({ updated: data.updated, roles: cfg.roles, techs: cfg.techs ? Object.keys(cfg.techs) : [], sources: data.sources.map(({ name, ok }) => ({ name, ok })), counts, last24: byKind('news').filter(i => i.ts > now - 24 * H).length }));
+const counts = {}, langs = {}; data.items.forEach(i => { counts[i.kind] = (counts[i.kind] || 0) + 1; langs[langOf(i)] = (langs[langOf(i)] || 0) + 1; });
+await writeFile(path.join(out, 'meta.json'), JSON.stringify({ updated: data.updated, roles: cfg.roles, techs: cfg.techs ? Object.keys(cfg.techs) : [], sources: data.sources.map(({ name, ok }) => ({ name, ok })), counts, langs, last24: byKind('news').filter(i => i.ts > now - 24 * H).length }));
 
 // ---- RSS: one feed per role + all ----
 const esc = s => String(s ?? '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
