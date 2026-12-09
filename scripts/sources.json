@@ -1,0 +1,451 @@
+{
+  "roles": [
+    {
+      "id": "qa",
+      "name": "QA / Testing",
+      "icon": "🧪"
+    },
+    {
+      "id": "se",
+      "name": "Software Eng (SE)",
+      "icon": "💻"
+    },
+    {
+      "id": "ui",
+      "name": "UI / UX",
+      "icon": "🎨"
+    },
+    {
+      "id": "devops",
+      "name": "DevOps / Cloud",
+      "icon": "☁️"
+    },
+    {
+      "id": "pm",
+      "name": "PM / Agile",
+      "icon": "📋"
+    },
+    {
+      "id": "ba",
+      "name": "Business Analyst",
+      "icon": "📊"
+    },
+    {
+      "id": "data-ai",
+      "name": "Data / AI",
+      "icon": "🤖"
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "icon": "🔒"
+    }
+  ],
+  "techs": {
+    "Playwright": "playwright",
+    "Selenium": "selenium",
+    "Cypress": "cypress",
+    "k6": "\\bk6\\b",
+    "JMeter": "jmeter",
+    "Postman": "postman",
+    "Appium": "appium",
+    "JavaScript": "javascript|\\bnode\\.?js\\b|\\bdeno\\b|\\bbun\\b",
+    "TypeScript": "typescript",
+    "Python": "python|django|flask|fastapi",
+    ".NET / C#": "\\.net\\b|\\bc#|asp\\.net|blazor",
+    "Java": "\\bjava\\b|spring boot|kotlin",
+    "Go": "\\bgolang\\b|\\bgo 1\\.\\d+",
+    "Rust": "\\brust\\b",
+    "React": "\\breact\\b|next\\.js",
+    "Angular": "angular",
+    "Vue": "\\bvue\\b|nuxt",
+    "CSS / HTML": "\\bcss\\b|\\bhtml\\b|tailwind",
+    "Figma / Design": "figma|design system|ux research|accessib",
+    "Docker": "docker|container",
+    "Kubernetes": "kubernetes|\\bk8s\\b|helm",
+    "Terraform / IaC": "terraform|pulumi|\\biac\\b|bicep",
+    "CI/CD": "ci/cd|github actions|azure devops|jenkins|gitlab",
+    "AWS": "\\baws\\b|amazon web",
+    "Azure": "azure",
+    "Google Cloud": "google cloud|\\bgcp\\b",
+    "AI / LLM": "\\bai\\b|\\bllm|gpt|claude|gemini|copilot|machine learning|openai|anthropic|agent",
+    "Data / SQL": "\\bsql\\b|postgres|data engineer|snowflake|spark|databricks",
+    "Security": "vulnerab|\\bcve-|exploit|ransomware|malware|breach|zero-day|phishing",
+    "Agile / Scrum": "scrum|agile|kanban|sprint|jira",
+    "Requirements / BA": "requirement|user stor|stakeholder|business analy|bpmn"
+  },
+  "feeds": [
+    {
+      "name": "Playwright releases",
+      "url": "https://github.com/microsoft/playwright/releases.atom",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Cypress releases",
+      "url": "https://github.com/cypress-io/cypress/releases.atom",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Selenium releases",
+      "url": "https://github.com/SeleniumHQ/selenium/releases.atom",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "k6 releases",
+      "url": "https://github.com/grafana/k6/releases.atom",
+      "roles": [
+        "qa",
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · testing",
+      "url": "https://dev.to/feed/tag/testing",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · playwright",
+      "url": "https://dev.to/feed/tag/playwright",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · automation",
+      "url": "https://dev.to/feed/tag/automation",
+      "roles": [
+        "qa"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "GitHub Blog",
+      "url": "https://github.blog/feed/",
+      "roles": [
+        "se",
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": ".NET Blog",
+      "url": "https://devblogs.microsoft.com/dotnet/feed/",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Node.js releases",
+      "url": "https://github.com/nodejs/node/releases.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "TypeScript releases",
+      "url": "https://github.com/microsoft/TypeScript/releases.atom",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Martin Fowler",
+      "url": "https://martinfowler.com/feed.atom",
+      "roles": [
+        "se",
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · webdev",
+      "url": "https://dev.to/feed/tag/webdev",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · programming",
+      "url": "https://dev.to/feed/tag/programming",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "CSS-Tricks",
+      "url": "https://css-tricks.com/feed/",
+      "roles": [
+        "ui"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Smashing Magazine",
+      "url": "https://www.smashingmagazine.com/feed/",
+      "roles": [
+        "ui"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "web.dev",
+      "url": "https://web.dev/feed.xml",
+      "roles": [
+        "ui",
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · ux",
+      "url": "https://dev.to/feed/tag/ux",
+      "roles": [
+        "ui"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Kubernetes Blog",
+      "url": "https://kubernetes.io/feed.xml",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "AWS DevOps Blog",
+      "url": "https://aws.amazon.com/blogs/devops/feed/",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Azure DevOps Blog",
+      "url": "https://devblogs.microsoft.com/devops/feed/",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Terraform releases",
+      "url": "https://github.com/hashicorp/terraform/releases.atom",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · devops",
+      "url": "https://dev.to/feed/tag/devops",
+      "roles": [
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · agile",
+      "url": "https://dev.to/feed/tag/agile",
+      "roles": [
+        "pm",
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · productivity",
+      "url": "https://dev.to/feed/tag/productivity",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Bridging the Gap",
+      "url": "https://www.bridging-the-gap.com/feed/",
+      "roles": [
+        "ba"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Hugging Face Blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "roles": [
+        "data-ai"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "OpenAI News",
+      "url": "https://openai.com/news/rss.xml",
+      "roles": [
+        "data-ai"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Google AI Blog",
+      "url": "https://blog.google/technology/ai/rss/",
+      "roles": [
+        "data-ai"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · ai",
+      "url": "https://dev.to/feed/tag/ai",
+      "roles": [
+        "data-ai",
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "DEV · machinelearning",
+      "url": "https://dev.to/feed/tag/machinelearning",
+      "roles": [
+        "data-ai"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "The Hacker News",
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "roles": [
+        "security"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "roles": [
+        "security"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/feed/",
+      "roles": [
+        "security"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "GitHub Security",
+      "url": "https://github.blog/security/feed/",
+      "roles": [
+        "security",
+        "devops"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Fireship",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA",
+      "roles": [
+        "se"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "freeCodeCamp",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8butISFwT-Wl7EV0hUK0BQ",
+      "roles": [
+        "se"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Traversy Media",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC29ju8bIPH5as8OGnQzwJyA",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "TechWorld with Nana",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCdngmbVKX1Tgre699-XLlUA",
+      "roles": [
+        "devops"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Chrome for Developers",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCnUYZLuoy1rq1aVMwx4aTzw",
+      "roles": [
+        "ui",
+        "se"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "The Net Ninja",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCW5YeuERMmlnqo4oq8vwUpg",
+      "roles": [
+        "se",
+        "ui"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Hacker News",
+      "url": "https://news.ycombinator.com/rss",
+      "roles": [
+        "se"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Scrum.org Blog",
+      "url": "https://www.scrum.org/resources/blog/rss.xml",
+      "roles": [
+        "pm"
+      ],
+      "kind": "news"
+    },
+    {
+      "name": "Patrick Loeber",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbXgNpp0jedKWcQiULLbDTA",
+      "roles": [
+        "data-ai",
+        "se"
+      ],
+      "kind": "video"
+    },
+    {
+      "name": "Programming with Mosh",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCWv7vMbMWH4-V0ZXdmDpPBA",
+      "roles": [
+        "se"
+      ],
+      "kind": "video"
+    }
+  ]
+}

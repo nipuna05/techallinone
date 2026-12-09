@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech All-in-One · Daily IT news, updates & training by role</title>
+<meta name="description" content="Daily-updated software and IT news, releases, videos and training, filterable by role (QA, SE, UI/UX, DevOps, PM, BA, Data/AI, Security) and technology.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="logo">Tech <b>All-in-One</b></div>
+    <input id="q" type="search" placeholder="Search titles, tech, sources…  ( / )">
+    <select id="range" title="Time range"><option value="1">Last 24h</option><option value="3">Last 3 days</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select>
+    <select id="sort"><option value="new">Newest first</option><option value="source">By source</option></select>
+    <button class="btn" id="theme" title="Toggle theme">🌓</button>
+    <span class="upd" id="upd"></span>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="news">📰 News & Updates</button>
+    <button class="tab" data-t="video">🎬 Videos</button>
+    <button class="tab" data-t="training">🎓 Training</button>
+    <button class="tab" data-t="lab">🛠 AI Lab · Learn & Try</button>
+    <button class="tab" data-t="saved">⭐ Saved</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="lab" hidden>
+    <div class="labgrid">
+      <div class="panel">
+        <h2>What do you need?</h2>
+        <div class="row">
+          <label>Language<select id="lang"></select></label>
+          <label>Mode<select id="mode"><option value="build">Build a specific part</option><option value="learn">Teach me (lesson + exercise)</option></select></label>
+        </div>
+        <label>Describe only the part you want<textarea id="ask" rows="4" placeholder="e.g. a function that retries a failed API call 3 times with backoff"></textarea></label>
+        <div class="row" id="ex"></div>
+        <div class="row"><button class="btn pri" id="gen">✨ Generate</button><span id="gstat" class="mute"></span></div>
+        <details id="keybox"><summary>🔑 API key (Anthropic) – stored only in this browser</summary>
+          <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off">
+          <select id="model"><option value="claude-haiku-5-5">Haiku 5.5 (fast, cheap)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (better)</option></select>
+          <p class="mute">Requests go straight from your browser to api.anthropic.com. Never put a key in this repo. Use a key with a spend limit.</p>
+        </details>
+        <div id="explain" class="explain"></div>
+      </div>
+      <div class="panel">
+        <div class="row"><h2 id="ctitle">Code</h2><span class="grow"></span><button class="btn" id="copy">Copy</button><button class="btn pri" id="run">▶ Run</button></div>
+        <textarea id="code" spellcheck="false" rows="14"></textarea>
+        <div class="mute" id="runnote"></div>
+        <pre id="out" class="out" aria-live="polite">Output appears here…</pre>
+      </div>
+    </div>
+  </section>
+  <div id="feed">
+  <div class="label">Role / Department</div><div class="chips" id="roles"></div>
+  <div id="techWrap"><div class="label">Technology</div><div class="chips" id="techs"></div></div>
+  <div class="stats" id="stats"></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn more" id="more" hidden>Load more</button>
+  </div>
+</main>
+<footer>Updated automatically every day by GitHub Actions from public RSS/Atom feeds. Content belongs to the original publishers.</footer>
+<script src="app.js"></script>
+<script src="lab.js"></script>
+</body></html>
