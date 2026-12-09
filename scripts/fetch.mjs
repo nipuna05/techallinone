@@ -77,7 +77,7 @@ const map = new Map();
 for (const i of [...existing, ...fresh]) {
   if (i.ts < now - KEEP_DAYS * 864e5) continue;
   const prev = map.get(i.id);
-  if (prev) { i.roles = [...new Set([...prev.roles, ...i.roles])]; i.firstSeen = prev.firstSeen; }
+  if (prev) { i.roles = [...new Set([...prev.roles, ...i.roles])]; i.firstSeen = prev.firstSeen; if (prev.ai) i.ai = prev.ai; }
   else i.firstSeen = now;
   map.set(i.id, i);
 }

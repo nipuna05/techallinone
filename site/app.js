@@ -63,8 +63,9 @@
         localStorage.setItem('saved', JSON.stringify([...saved])); s.classList.toggle('on'); s.textContent = saved.has(i.id) ? '★' : '☆'; };
       m.append(s); }
     b.append(m, el('h3', '', i.title));
-    const d = i.summary || i.desc; if (d) b.append(el('p', '', d));
+    const d = (i.ai && i.ai.s) || i.summary || i.desc; if (d) { const p = el('p', '', d); if (i.ai) p.title = 'AI summary'; b.append(p); }
     const t = el('div', 'tags'); i.roles.forEach(r => t.append(el('span', 'tag r', roleName[r].icon + ' ' + roleName[r].name)));
+    if (i.ai && i.ai.level) t.append(el('span', 'tag', '✨ ' + i.ai.level));
     (i.techs || []).slice(0, 4).forEach(x => t.append(el('span', 'tag', x))); b.append(t); a.append(b); return a;
   }
 
