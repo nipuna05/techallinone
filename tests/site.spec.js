@@ -18,6 +18,24 @@ test('language filter defaults to English and can show others', async ({ page })
   await page.reload(); await expect(page.locator('#flang')).toHaveValue('all');
 });
 
+test('Reset all clears search, filters and language', async ({ page }) => {
+  await page.fill('#q', 'docker'); await page.locator('#roles .chip').first().click(); await page.locator('#flang').selectOption('all');
+  await page.click('#resetAll');
+  await expect(page.locator('#q')).toHaveValue(''); await expect(page.locator('#flang')).toHaveValue('en'); await expect(page.locator('#roles .chip.on')).toHaveCount(0); await expect(page).not.toHaveURL(/q=|r=|l=/);
+});
+
+test('saved default filters are applied on the next visit', async ({ page }) => {
+  await page.locator('#roles .chip', { hasText: 'QA' }).click(); await page.click('#saveDef');
+  await page.goto('about:blank'); await page.goto('/'); await expect(page.locator('#roles .chip.on')).toContainText('QA'); await expect(page).toHaveURL(/r=qa/);
+  await page.click('#resetAll'); await page.click('#saveDef'); await page.goto('about:blank'); await page.goto('/'); await expect(page.locator('#roles .chip.on')).toHaveCount(0);
+});
+
+test('only-new filter uses the last visit time', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('lastVisit', String(Date.now() - 6 * 3600e3))); await page.reload(); await expect(cards(page).first()).toBeVisible();
+  const all = await cards(page).count(); await page.check('#onlyNew'); await expect(page).toHaveURL(/n=1/);
+  const fresh = await cards(page).count(); expect(fresh).toBeLessThanOrEqual(all); await expect(page.locator('#newCount')).toContainText('(');
+});
+
 test('search box is not autofilled and filters results', async ({ page }) => {
   await expect(page.locator('#q')).toHaveAttribute('autocomplete', 'off');
   const before = await cards(page).count();

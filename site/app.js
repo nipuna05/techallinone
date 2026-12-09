@@ -10,7 +10,8 @@
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
   const VIEW_TABS = ['digest', 'trends', 'roadmap'];
-  const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en' };
+  const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en', onlyNew: false };
+  const lastVisit = +(localStorage.getItem('lastVisit') || 0);
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
   let saved = new Set(store.get('saved', []));
 
@@ -19,12 +20,12 @@
     const p = new URLSearchParams(location.hash.slice(1));
     S.tab = p.get('t') || 'news'; S.q = (p.get('q') || '').replace(/^\S+@\S+$/, ''); S.range = +(p.get('d') || 7);
     S.roles = new Set((p.get('r') || '').split(',').filter(Boolean)); S.techs = new Set((p.get('k') || '').split(',').filter(Boolean));
-    S.vrole = p.get('v') || 'all'; S.lang = p.get('l') || localStorage.getItem('flang') || 'en'; $('q').value = S.q; $('range').value = S.range;
+    S.vrole = p.get('v') || 'all'; S.onlyNew = p.get('n') === '1'; $('onlyNew').checked = S.onlyNew; S.lang = p.get('l') || localStorage.getItem('flang') || 'en'; $('q').value = S.q; $('range').value = S.range;
   };
   const writeHash = () => {
     const p = new URLSearchParams();
     if (S.tab !== 'news') p.set('t', S.tab); if (S.q) p.set('q', S.q); if (S.range !== 7) p.set('d', S.range);
-    if (S.roles.size) p.set('r', [...S.roles]); if (S.techs.size) p.set('k', [...S.techs]); if (S.vrole !== 'all') p.set('v', S.vrole); if (S.lang !== 'en') p.set('l', S.lang);
+    if (S.roles.size) p.set('r', [...S.roles]); if (S.techs.size) p.set('k', [...S.techs]); if (S.vrole !== 'all') p.set('v', S.vrole); if (S.lang !== 'en') p.set('l', S.lang); if (S.onlyNew) p.set('n', '1');
     history.replaceState(null, '', '#' + p);
   };
   const go = (tab, o = {}) => { S.tab = tab; S.roles = new Set(o.roles || []); S.techs = new Set(o.techs || []); S.q = o.q || ''; $('q').value = S.q; S.limit = 60; render(); scrollTo(0, 0); };
@@ -37,6 +38,7 @@
     if (S.q) { const h = (i.title + ' ' + ((i.ai && i.ai.s) || i.summary || i.desc || '') + ' ' + (i.source || '') + ' ' + (i.techs || []).join(' ')).toLowerCase();
       if (!S.q.toLowerCase().split(/\s+/).every(w => h.includes(w))) return false; }
     if (S.lang !== 'all' && S.tab !== 'saved' && S.tab !== 'training' && (i.lang || 'en') !== S.lang) return false;
+    if (S.onlyNew && i.ts && S.tab !== 'saved' && i.ts <= lastVisit) return false;
     if (i.ts && S.tab !== 'saved' && i.ts < Date.now() - S.range * 864e5) return false;
     return true;
   };
@@ -77,6 +79,7 @@
   async function renderFeed() {
     langSelect();
     const base = await pool(), rc = {}, tc = {};
+    { const nn = lastVisit ? base.filter(i => i.ts && i.ts > lastVisit && (i.lang || 'en') === (S.lang === 'all' ? (i.lang || 'en') : S.lang)).length : 0; $('newCount').textContent = lastVisit ? '(' + nn + ')' : ''; $('onlyNew').disabled = !lastVisit; }
     base.filter(i => matches(i, 'r')).forEach(i => i.roles.forEach(r => rc[r] = (rc[r] || 0) + 1));
     base.filter(i => matches(i, 'k')).forEach(i => (i.techs || []).forEach(t => tc[t] = (tc[t] || 0) + 1));
     const R = $('roles'); R.replaceChildren();
@@ -163,7 +166,17 @@
   addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('q').focus(); } });
   addEventListener('hashchange', () => { readHash(); render(); });
   $('upd').textContent = 'Updated ' + new Date(meta.updated).toLocaleString();
+  $('onlyNew').onchange = e => { S.onlyNew = e.target.checked; S.limit = 60; render(); };
+  $('resetAll').onclick = () => { S.q = ''; S.roles = new Set(); S.techs = new Set(); S.range = 7; S.lang = 'en'; S.onlyNew = false; S.limit = 60; S.sort = 'new';
+    $('q').value = ''; $('range').value = 7; $('sort').value = 'new'; $('onlyNew').checked = false; localStorage.setItem('flang', 'en'); $('langnote').textContent = 'Everything reset.'; render(); };
+  $('saveDef').onclick = () => { const empty = !S.roles.size && !S.techs.size && S.lang === 'en' && S.range === 7;
+    if (empty) { localStorage.removeItem('defaults'); $('langnote').textContent = 'Default cleared: the site will open with everything.'; }
+    else { store.set('defaults', { roles: [...S.roles], techs: [...S.techs], lang: S.lang, range: S.range }); $('langnote').textContent = 'Saved. The site will open with these filters next time.'; } };
+  const markVisit = () => localStorage.setItem('lastVisit', String(Date.now()));
+  addEventListener('pagehide', markVisit); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markVisit(); });
   window.App = { go };
-  readHash(); render();
+  readHash();
+  if (!location.hash.slice(1)) { const d = store.get('defaults', null); if (d) { S.roles = new Set(d.roles || []); S.techs = new Set(d.techs || []); S.lang = d.lang || S.lang; S.range = d.range || 7; $('range').value = S.range; } }
+  render();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

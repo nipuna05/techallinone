@@ -97,7 +97,10 @@
   </section>
 
   <div id="feed">
-    <div class="langbar"><label>🌐 Language <select id="flang" aria-label="Content language"></select></label><span class="mute" id="langnote"></span></div>
+    <div class="langbar"><label>🌐 Language <select id="flang" aria-label="Content language"></select></label><label class="chk"><input type="checkbox" id="onlyNew"> Only new since my last visit <b id="newCount"></b></label>
+      <button class="btn" id="saveDef" title="Open the site with these filters next time">💾 Save filters as my default</button>
+      <button class="btn" id="resetAll" title="Clear search, filters, language and time range">↺ Reset all</button>
+      <span class="mute" id="langnote"></span></div>
     <div class="label">Role / Department</div><div class="chips" id="roles"></div>
     <div id="techWrap"><div class="label">Technology</div><div class="chips" id="techs"></div></div>
     <div class="stats" id="stats"></div>

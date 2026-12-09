@@ -82,3 +82,6 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 
 .langbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:12px}.langbar label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px}
 .save.tr{margin-left:6px;font-size:14px}.meta .save:first-of-type{margin-left:auto}
+
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;color:var(--ink)!important;font-size:13px!important}.chk input{width:16px;height:16px}.chk b{color:var(--acc)}
+.langbar .btn{font-size:13px;padding:5px 12px}
