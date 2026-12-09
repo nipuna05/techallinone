@@ -18,7 +18,7 @@ import { detectLang } from './lang.mjs';
 const langOf = i => i.lang ||= detectLang(i.title + '. ' + (i.summary || ''));
 const slim = i => { const o = { title: i.title, link: i.link, source: i.source, roles: i.roles, techs: i.techs, ts: i.ts };
   if (langOf(i) !== 'en') o.lang = i.lang;
-  if (i.thumb) o.thumb = i.thumb; if (i.ai) o.ai = i.ai; if (!i.ai && i.summary) o.summary = i.summary.slice(0, 220);
+  if (i.thumb && !i.rel) o.thumb = i.thumb; if (i.ai) o.ai = i.ai; if (!i.ai && i.summary) o.summary = i.summary.slice(0, 220);
   if (i.rel) o.rel = i.rel; if (i.cert) o.cert = true; return o; };
 const byKind = k => data.items.filter(i => i.kind === k);
 for (const k of ['news', 'video', 'job']) await writeFile(path.join(out, `${k}.json`), JSON.stringify(byKind(k).map(slim)));

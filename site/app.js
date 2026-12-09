@@ -9,7 +9,7 @@
   const cache = {};
   const load = k => cache[k] ||= getJSON(`data/${k}.json`);
   const FEED_TABS = { news: 'news', video: 'video', job: 'job', training: 'training', saved: 'saved' };
-  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs', 'compare', 'sources'];
+  const VIEW_TABS = ['digest', 'trends', 'roadmap', 'certs', 'compare', 'sources', 'watch'];
   const S = { tab: 'news', roles: new Set(), techs: new Set(), q: '', range: 7, sort: 'new', limit: 60, vrole: 'all', lang: localStorage.getItem('flang') || 'en', onlyNew: false, dmode: 'day' };
   const lastVisit = +(localStorage.getItem('lastVisit') || 0);
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
@@ -229,6 +229,30 @@
     }); v.append(tb);
   }
 
+  // ---------- watchlist ----------
+  const isAl = c => !!c && (c.toLowerCase() !== c.toUpperCase() || (c >= '0' && c <= '9'));
+  const hasTerm = (h, t) => { let i = h.indexOf(t); while (i >= 0) { if (!isAl(h[i - 1]) && !isAl(h[i + t.length])) return true; i = h.indexOf(t, i + 1); } return false; };
+  const hay = i => (i.title + ' ' + ((i.ai && i.ai.s) || i.summary || '') + ' ' + (i.techs || []).join(' ') + ' ' + (i.source || '')).toLowerCase();
+  const watchTerms = () => store.get('watch', []);
+  const watchMatches = async () => { const terms = watchTerms(); if (!terms.length) return []; const cutoff = Date.now() - 14 * 864e5;
+    const all = (await Promise.all(['news', 'video', 'job'].map(load))).flat().filter(i => i.ts > cutoff && (i.lang || 'en') === 'en');
+    return all.filter(i => { const h = hay(i); return terms.some(t => hasTerm(h, t)); }).sort((a, b) => b.ts - a.ts); };
+  async function updateWatchBadge() { try { const m = await watchMatches(); const n = lastVisit ? m.filter(i => i.ts > lastVisit).length : 0; $('watchTab').textContent = '👁 Watchlist' + (n ? ' (' + n + ' new)' : ''); } catch { /* ignore */ } }
+  async function renderWatch() {
+    const v = $('panel'); v.replaceChildren(); const terms = watchTerms();
+    v.append(el('h2', 'vh', '👁 My watchlist'), el('p', 'mute', 'Add words or technologies you care about. Everything in news, videos and jobs from the last 14 days that mentions any of them appears below. Stored only in this browser.'));
+    const row = el('div', 'row'), inp = el('input'); inp.type = 'text'; inp.id = 'watchIn'; inp.placeholder = 'e.g. playwright, cve, kubernetes, power bi'; inp.autocomplete = 'off'; inp.setAttribute('data-1p-ignore', ''); inp.name = 'watch-term';
+    const add = t => { t = t.trim().toLowerCase().slice(0, 40); if (!t || /@/.test(t)) return; const cur = watchTerms(); if (!cur.includes(t) && cur.length < 30) { cur.push(t); store.set('watch', cur); } render(); };
+    const ab = el('button', 'btn pri', '＋ Add'); ab.onclick = () => add(inp.value); inp.onkeydown = e => { if (e.key === 'Enter') add(inp.value); }; row.append(inp, ab); v.append(row);
+    const cur = el('div', 'chips'); terms.forEach(t => { const c = el('button', 'chip on', t + '  ✕'); c.title = 'Remove'; c.onclick = () => { store.set('watch', watchTerms().filter(x => x !== t)); render(); }; cur.append(c); });
+    if (terms.length) v.append(cur);
+    const sug = el('div', 'chips'); sug.append(el('span', 'mute', 'Quick add: ')); (meta.techs || []).filter(t => !terms.includes(t.toLowerCase())).slice(0, 14).forEach(t => { const c = el('button', 'chip', '+ ' + t); c.onclick = () => add(t); sug.append(c); }); v.append(sug);
+    if (!terms.length) { v.append(el('div', 'empty', 'Your watchlist is empty. Add a term above to start.')); return; }
+    const m = await watchMatches(), fresh = lastVisit ? m.filter(i => i.ts > lastVisit).length : 0;
+    v.append(el('p', 'mute', m.length + ' matches in the last 14 days' + (lastVisit ? ' · ' + fresh + ' new since your last visit' : '')));
+    const g = el('div', 'grid'); m.slice(0, 90).forEach(i => g.append(card(i))); if (!m.length) g.append(el('div', 'empty', 'No matches yet. Try broader terms.')); v.append(g);
+  }
+
   // ---------- main render ----------
   const TITLES = { news: 'News', video: 'Videos', job: 'Jobs', training: 'Training' };
   async function render() {
@@ -238,7 +262,7 @@
     $('range').hidden = !['news', 'video', 'job'].includes(S.tab); $('sort').hidden = !['news', 'video', 'job'].includes(S.tab);
     document.title = (TITLES[S.tab] ? TITLES[S.tab] + ' · ' : '') + 'Tech All-in-One';
     writeHash();
-    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); else if (S.tab === 'compare') await renderCompare(); else if (S.tab === 'sources') await renderSources(); }
+    try { if (isFeed) await renderFeed(); else if (S.tab === 'digest') await renderDigest(); else if (S.tab === 'trends') await renderTrends(); else if (S.tab === 'roadmap') await renderRoadmap(); else if (S.tab === 'certs') await renderCerts(); else if (S.tab === 'compare') await renderCompare(); else if (S.tab === 'sources') await renderSources(); else if (S.tab === 'watch') await renderWatch(); }
     catch (e) { const t = isFeed ? $('grid') : $('panel'); t.replaceChildren(el('div', 'empty', 'Could not load data: ' + e.message)); }
   }
 
@@ -265,6 +289,7 @@
   const markVisit = () => localStorage.setItem('lastVisit', String(Date.now()));
   addEventListener('pagehide', markVisit); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markVisit(); });
   window.App = { go };
+  setTimeout(updateWatchBadge, 400);
   readHash();
   if (!location.hash.slice(1)) { const d = store.get('defaults', null); if (d) { S.roles = new Set(d.roles || []); S.techs = new Set(d.techs || []); S.lang = d.lang || S.lang; S.range = d.range || 7; $('range').value = S.range; } }
   render();

@@ -103,3 +103,5 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 .src-down{border-color:#ef4444!important}.src-blip{border-color:#f59e0b!important}.src-quiet{opacity:.8}
 .rel-row.src-ok,.rel-row.src-quiet,.rel-row.src-blip,.rel-row.src-down{cursor:default}
 .rel-row .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+#watchIn{flex:1;min-width:240px;max-width:460px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px}
