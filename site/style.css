@@ -12,7 +12,7 @@ header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 8
 button,input,select{font:inherit;color:inherit}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer}
 .btn:hover{border-color:var(--acc)}
-input[type=search]{flex:1;min-width:180px;max-width:420px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px}
+#q{flex:1;min-width:180px;max-width:420px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px}
 select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 10px}
 .tabs{display:flex;gap:6px;padding-bottom:10px}
 .tab{padding:6px 14px;border-radius:999px;cursor:pointer;border:1px solid transparent;color:var(--mute);background:none}
@@ -37,7 +37,7 @@ select{border:1px solid var(--line);background:var(--card);border-radius:999px;p
 .tag.r{background:var(--line);color:var(--ink)}
 .save{margin-left:auto;background:none;border:0;cursor:pointer;font-size:16px;color:var(--mute)}.save.on{color:#f59e0b}
 .empty{padding:60px;text-align:center;color:var(--mute)}
-.more{display:block;margin:0 auto 40px}
+.more[hidden]{display:none}.more{display:block;margin:0 auto 40px}
 footer{color:var(--mute);font-size:12px;text-align:center;padding:20px}
 
 #lab{padding-top:16px}.labgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}@media(max-width:850px){.labgrid{grid-template-columns:1fr}}

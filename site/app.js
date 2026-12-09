@@ -9,7 +9,7 @@
   // state <-> URL hash
   const readHash = () => {
     const p = new URLSearchParams(location.hash.slice(1));
-    S.tab = p.get('t') || 'news'; S.q = p.get('q') || ''; S.range = +(p.get('d') || 7);
+    S.tab = p.get('t') || 'news'; S.q = (p.get('q') || '').replace(/^\S+@\S+$/, ''); S.range = +(p.get('d') || 7);
     S.roles = new Set((p.get('r') || '').split(',').filter(Boolean));
     S.techs = new Set((p.get('k') || '').split(',').filter(Boolean));
     $('q').value = S.q; $('range').value = S.range;
