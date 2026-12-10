@@ -119,3 +119,10 @@ details summary{cursor:pointer;font-size:13px;color:var(--mute)}details>*{margin
 .src-quiet{opacity:1;border-style:dashed}
 
 .banner{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;background:var(--acc2);border-bottom:1px solid var(--acc);font-size:14px}
+
+/* tab bar: main tabs + "More" menu */
+.tabs{flex-wrap:wrap;overflow:visible}
+.moretabs{position:relative}
+.moremenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:210px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.moremenu .tab{text-align:left;border-radius:8px}
+@media(max-width:560px){.moremenu{left:0;right:auto}}

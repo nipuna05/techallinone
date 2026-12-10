@@ -242,7 +242,7 @@
   const watchMatches = async () => { const terms = watchTerms(); if (!terms.length) return []; const cutoff = Date.now() - 14 * 864e5;
     const all = (await Promise.all(['news', 'video', 'job'].map(load))).flat().filter(i => i.ts > cutoff && (i.lang || 'en') === 'en');
     return all.filter(i => { const h = hay(i); return terms.some(t => hasTerm(h, t)); }).sort((a, b) => b.ts - a.ts); };
-  async function updateWatchBadge() { try { const m = await watchMatches(); const n = lastVisit ? m.filter(i => i.ts > lastVisit).length : 0; $('watchTab').textContent = '👁 Watchlist' + (n ? ' (' + n + ' new)' : ''); } catch { /* ignore */ } }
+  async function updateWatchBadge() { try { const m = await watchMatches(); const n = lastVisit ? m.filter(i => i.ts > lastVisit).length : 0; $('watchTab').textContent = '👁 Watchlist' + (n ? ' (' + n + ' new)' : ''); $('moreBtn').textContent = '⋯ More' + (n ? ' •' : ''); } catch { /* ignore */ } }
   async function renderWatch() {
     const v = $('panel'); v.replaceChildren(); const terms = watchTerms();
     v.append(el('h2', 'vh', '👁 My watchlist'), el('p', 'mute', 'Add words or technologies you care about. Everything in news, videos and jobs from the last 14 days that mentions any of them appears below. Stored only in this browser.'));
@@ -261,7 +261,8 @@
   // ---------- main render ----------
   const TITLES = { news: 'News', video: 'Videos', job: 'Jobs', training: 'Training' };
   async function render() {
-    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.t === S.tab));
+    document.querySelectorAll('.tab[data-t]').forEach(t => t.classList.toggle('on', t.dataset.t === S.tab));
+    { const inMore = !!document.querySelector('#moreMenu .tab[data-t="' + S.tab + '"]'); $('moreBtn').classList.toggle('on', inMore); setMore(false); }
     const isFeed = S.tab in FEED_TABS, isView = VIEW_TABS.includes(S.tab);
     $('lab').hidden = S.tab !== 'lab'; $('feed').hidden = !isFeed; $('panel').hidden = !isView;
     $('range').hidden = !['news', 'video', 'job'].includes(S.tab); $('sort').hidden = !['news', 'video', 'job'].includes(S.tab);
@@ -271,7 +272,10 @@
     catch (e) { const t = isFeed ? $('grid') : $('panel'); t.replaceChildren(el('div', 'empty', 'Could not load data: ' + e.message)); }
   }
 
-  $('tabs').onclick = e => { const t = e.target.closest('.tab'); if (t) { S.tab = t.dataset.t; S.limit = 60; render(); } };
+  function setMore(open) { $('moreMenu').hidden = !open; $('moreBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  $('tabs').onclick = e => { const t = e.target.closest('.tab'); if (!t) return; if (t.id === 'moreBtn') { setMore($('moreMenu').hidden); return; } S.tab = t.dataset.t; S.limit = 60; render(); };
+  document.addEventListener('click', e => { if (!e.target.closest('.moretabs')) setMore(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('moreMenu').hidden) { setMore(false); $('moreBtn').focus(); } });
   const scrub = () => { const q = $('q'); if (/^\S+@\S+$/.test(q.value.trim())) { q.value = ''; if (S.q) { S.q = ''; render(); } } };
   $('q').oninput = e => { scrub(); S.q = e.target.value.trim(); S.limit = 60; render(); };
   [300, 1000, 2500].forEach(ms => setTimeout(scrub, ms)); $('q').addEventListener('change', scrub);
