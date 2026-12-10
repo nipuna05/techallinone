@@ -67,4 +67,11 @@ const rss = (title, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss vers
   items.map(i => `<item><title>${esc(i.title)}</title><link>${esc(i.link)}</link><guid isPermaLink="true">${esc(i.link)}</guid><pubDate>${new Date(i.ts).toUTCString()}</pubDate><source url="${esc(cfg.base)}">${esc(i.source)}</source><description>${esc((i.ai && i.ai.s) || i.summary || '')}</description></item>`).join('\n') + `\n</channel></rss>\n`;
 await writeFile(path.join(rssDir, 'all.xml'), rss('Tech All-in-One · Top today', pick(fresh, 20)));
 for (const r of cfg.roles) await writeFile(path.join(rssDir, `${r.id}.xml`), rss(`Tech All-in-One · ${r.name}`, pick(fresh.filter(i => i.roles.includes(r.id)), 20)));
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const rssIndex = { roles: cfg.roles.map(r => ({ name: r.name, icon: r.icon, file: r.id + '.xml' })), techs: [] };
+for (const t of Object.keys(cfg.techs)) {
+  const list = byKind('news').filter(i => i.techs.includes(t) && langOf(i) === 'en' && i.ts > now - 14 * D).sort((a, b) => b.ts - a.ts).slice(0, 25);
+  if (list.length >= 3) { const file = 'tech-' + slug(t) + '.xml'; await writeFile(path.join(rssDir, file), rss('Tech All-in-One · ' + t, list)); rssIndex.techs.push({ name: t, file }); }
+}
+await writeFile(path.join(out, 'rssindex.json'), JSON.stringify(rssIndex));
 console.log(`build: news ${counts.news || 0}, video ${counts.video || 0}, job ${counts.job || 0}; trending ${trending.length}; releases ${releases.length}`);

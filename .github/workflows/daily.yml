@@ -1,6 +1,6 @@
 name: Daily update + test + deploy
 on:
-  schedule: [{ cron: '0 */6 * * *' }]   # every 6 hours (UTC)
+  schedule: [{ cron: '17 */2 * * *' }]   # every 2 hours at :17 (UTC). GitHub drops some scheduled runs, so run often
   workflow_dispatch:
   push: { branches: [main], paths: ['site/**', 'scripts/**', 'tests/**', 'package.json', '.github/workflows/**'] }
 permissions: { contents: write, pages: write, id-token: write }

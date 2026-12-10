@@ -1,0 +1,23 @@
+name: Weekly link check
+on:
+  schedule: [{ cron: '23 3 * * 1' }]   # Mondays 03:23 UTC
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: check
+        run: node scripts/check-links.mjs
+        continue-on-error: true
+      - name: Open or update an issue when links are dead
+        if: steps.check.outcome == 'failure'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          title="Dead links in the learning data"
+          existing=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body-file links-report.md
+          else gh issue create --title "$title" --body-file links-report.md; fi

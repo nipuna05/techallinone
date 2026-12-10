@@ -208,3 +208,21 @@ test('mobile layout has no horizontal scroll', async ({ browser }) => {
     expect(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `overflow on ${t}`).toBeTruthy(); }
   await ctx.close();
 });
+
+test('a banner appears when newer data is online', async ({ page }) => {
+  await expect(page.locator('#newdata')).toBeHidden();
+  await page.route('**/data/meta.json*', async route => { const resp = await route.fetch(); const j = await resp.json(); j.updated = new Date(Date.now() + 3600e3).toISOString(); await route.fulfill({ response: resp, json: j }); });
+  await page.evaluate(() => window.App.checkUpdate()); await expect(page.locator('#newdata')).toBeVisible(); await expect(page.locator('#reloadBtn')).toBeVisible();
+  await page.click('#dismissBtn'); await expect(page.locator('#newdata')).toBeHidden();
+});
+
+test('RSS feeds per role and per technology exist and are valid', async ({ page, request }) => {
+  await page.click('.tab[data-t="trends"]'); await expect(page.locator('#panel a.chip[href^="rss/"]').first()).toBeVisible();
+  const links = await page.locator('#panel a.chip[href^="rss/"]').evaluateAll(a => a.map(x => x.getAttribute('href'))); expect(links.length).toBeGreaterThan(10);
+  expect(links.some(h => h.includes('tech-'))).toBeTruthy();
+  for (const h of [links[0], links[Math.floor(links.length / 2)], links[links.length - 1]]) { const r = await request.get('/' + h); expect(r.ok()).toBeTruthy(); const x = await r.text(); expect(x).toContain('<rss'); expect(x).toContain('<item>'); }
+});
+
+test('share preview tags are present', async ({ page }) => {
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Tech All-in-One/); await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /icon-512\.png$/);
+});

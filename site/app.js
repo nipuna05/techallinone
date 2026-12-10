@@ -137,6 +137,11 @@
     const row = el('div', 'chips'); t.trending.forEach(x => { const c = el('button', 'chip', x.tech); c.append(el('small', '', `▲ ${x.ratio}× · ${x.now}`)); c.onclick = () => go('news', { techs: [x.tech] }); row.append(c); }); v.append(row);
     v.append(el('h2', 'vh', '🔥 Most talked about (3 days)'));
     const hot = el('div', 'chips'); t.hot.forEach(x => { const c = el('button', 'chip', x.tech); c.append(el('small', '', x.now)); c.onclick = () => go('news', { techs: [x.tech] }); hot.append(c); }); v.append(hot);
+    v.append(el('h2', 'vh', '📡 Subscribe by RSS'), el('p', 'mute', 'Paste any of these into a feed reader (Feedly, Inoreader, Outlook...). Each shows the best items of the last days.'));
+    try { const ix = await load('rssindex'), box = el('div', 'chips');
+      const all = el('a', 'chip pri', '🌍 Top today (all roles)'); all.href = 'rss/all.xml'; all.target = '_blank'; box.append(all);
+      ix.roles.forEach(r => { const a = el('a', 'chip', r.icon + ' ' + r.name); a.href = 'rss/' + r.file; a.target = '_blank'; box.append(a); });
+      ix.techs.forEach(x => { const a = el('a', 'chip', x.name); a.href = 'rss/' + x.file; a.target = '_blank'; box.append(a); }); v.append(box); } catch { /* optional */ }
     v.append(el('h2', 'vh', '🏷 Latest releases'));
     const tb = el('div', 'rel-table'); t.releases.forEach(r => { const a = el('a', 'rel-row'); a.href = safeUrl(r.link); a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.append(el('b', '', r.name), el('span', 'ver', r.version), el('span', 'mute', ago(r.ts))); tb.append(a); }); v.append(tb);
@@ -288,7 +293,12 @@
     else { store.set('defaults', { roles: [...S.roles], techs: [...S.techs], lang: S.lang, range: S.range }); $('langnote').textContent = 'Saved. The site will open with these filters next time.'; } };
   const markVisit = () => localStorage.setItem('lastVisit', String(Date.now()));
   addEventListener('pagehide', markVisit); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') markVisit(); });
-  window.App = { go };
+  // ---- tell the reader when fresher data is online (open tabs never refresh on their own) ----
+  const loadedAt = Date.parse(meta.updated);
+  async function checkUpdate() { try { const r = await fetch('data/meta.json?_=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = await r.json(); if (m.updated && Date.parse(m.updated) > loadedAt) $('newdata').hidden = false; } catch { /* offline */ } }
+  setInterval(checkUpdate, 10 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+  $('reloadBtn').onclick = () => location.reload(); $('dismissBtn').onclick = () => { $('newdata').hidden = true; };
+  window.App = { go, checkUpdate };
   setTimeout(updateWatchBadge, 400);
   readHash();
   if (!location.hash.slice(1)) { const d = store.get('defaults', null); if (d) { S.roles = new Set(d.roles || []); S.techs = new Set(d.techs || []); S.lang = d.lang || S.lang; S.range = d.range || 7; $('range').value = S.range; } }
