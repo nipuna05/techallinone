@@ -51,7 +51,20 @@ const rows = Object.entries(cnt).map(([tech, { a, b }]) => ({ tech, now: a, prev
 const trending = rows.filter(r => r.now >= 3).sort((x, y) => y.ratio - x.ratio).slice(0, 12);
 const hot = [...rows].sort((x, y) => y.now - x.now).slice(0, 12);
 const releases = Object.entries(data.releases || {}).map(([name, v]) => ({ name, ...v })).sort((x, y) => y.ts - x.ts);
-await writeFile(path.join(out, 'trends.json'), JSON.stringify({ trending, hot, releases }));
+// ---- buzz radar: a technology's SHARE of all English news, last 7 days vs the 23 days before.
+// Share (not raw counts) because adding feeds raises every count; mentions only, not a quality rating ----
+const rc = {}; let totA = 0, totB = 0;
+for (const i of byKind('news')) { if (i.rel || langOf(i) !== 'en') continue; const d = (now - i.ts) / (24 * H); if (d > 30) continue;
+  d <= 7 ? totA++ : totB++;
+  for (const t of i.techs) (rc[t] ||= { a: 0, b: 0 })[d <= 7 ? 'a' : 'b']++; }
+const rr = Object.entries(rc).map(([tech, { a, b: bb }]) => { const sa = a / (totA || 1), sb = bb / (totB || 1); return { tech, week: a, share: +(sa * 100).toFixed(1), was: +(sb * 100).toFixed(1), mom: +((sa + .005) / (sb + .005)).toFixed(2) }; });
+const radar = {
+  rising: rr.filter(r => r.week >= 8 && r.mom >= 1.4).sort((x, y) => y.mom - x.mom).slice(0, 10),
+  steady: rr.filter(r => r.week >= 20 && r.mom >= .75 && r.mom < 1.4).sort((x, y) => y.week - x.week).slice(0, 10),
+  cooling: rr.filter(r => r.was >= 2 && r.mom < .75).sort((x, y) => x.mom - y.mom).slice(0, 10),
+  basis: { week: totA, before: totB },
+};
+await writeFile(path.join(out, 'trends.json'), JSON.stringify({ trending, hot, releases, radar }));
 
 // ---- meta ----
 const feedByName = Object.fromEntries(cfg.feeds.map(f => [f.name, f])), stat = {};

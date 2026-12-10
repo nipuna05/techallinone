@@ -135,6 +135,15 @@
     const t = await load('trends'), v = $('panel'); v.replaceChildren();
     v.append(el('h2', 'vh', '📈 Rising technologies'), el('p', 'mute', 'Mentions in the last 3 days vs the 7 days before. Needs about 10 days of history to be accurate. Click a technology to see its news.'));
     const row = el('div', 'chips'); t.trending.forEach(x => { const c = el('button', 'chip', x.tech); c.append(el('small', '', `▲ ${x.ratio}× · ${x.now}`)); c.onclick = () => go('news', { techs: [x.tech] }); row.append(c); }); v.append(row);
+    if (t.radar) {
+      v.append(el('h2', 'vh', '🎯 Buzz radar'), el('p', 'mute', 'Share of all English news that mentions each technology: last 7 days against the 23 days before. Using share keeps new feeds from inflating everything. It measures attention in the feeds, not quality, so it is not advice on what to adopt. Early days: I added many feeds recently, so the older window had a different mix and the arrows will get more reliable over the next few weeks.'));
+      const rad = el('div', 'radar');
+      [['rising', '▲ Rising', 'More talk than usual'], ['steady', '● Steady', 'Constantly in the news'], ['cooling', '▼ Cooling', 'Less talk than usual']].forEach(([k, h, sub]) => {
+        const col = el('section', 'rcol r-' + k); col.append(el('h3', '', h), el('small', 'mute', sub));
+        const list = el('div', 'chips'); (t.radar[k] || []).forEach(x => { const c = el('button', 'chip', x.tech); c.append(el('small', '', x.share + '% (was ' + x.was + '%)')); c.title = x.week + ' mentions in 7 days: ' + x.share + '% of news, was ' + x.was + '% before'; c.onclick = () => go('news', { techs: [x.tech] }); list.append(c); });
+        if (!list.children.length) list.append(el('span', 'mute', 'None right now')); col.append(list); rad.append(col); });
+      v.append(rad);
+    }
     v.append(el('h2', 'vh', '🔥 Most talked about (3 days)'));
     const hot = el('div', 'chips'); t.hot.forEach(x => { const c = el('button', 'chip', x.tech); c.append(el('small', '', x.now)); c.onclick = () => go('news', { techs: [x.tech] }); hot.append(c); }); v.append(hot);
     v.append(el('h2', 'vh', '📡 Subscribe by RSS'), el('p', 'mute', 'Paste any of these into a feed reader (Feedly, Inoreader, Outlook...). Each shows the best items of the last days.'));

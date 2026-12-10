@@ -238,3 +238,10 @@ test('More menu groups the secondary tabs, opens, closes and highlights', async 
   await expect(page.locator('#moreMenu')).toBeHidden(); await expect(page.locator('#moreBtn')).toHaveClass(/on/);
   await expect(page.locator('table.cmp')).toBeVisible();
 });
+
+test('buzz radar shows three columns on the Trends tab', async ({ page }) => {
+  await openTab(page, 'trends');
+  await expect(page.locator('#panel h2', { hasText: 'Buzz radar' })).toBeVisible();
+  await expect(page.locator('#panel .rcol')).toHaveCount(3);
+  await expect(page.locator('#panel .r-steady .chip').first()).toBeVisible();
+});
